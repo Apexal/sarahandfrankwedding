@@ -54,7 +54,9 @@ and the guest list editor.
   guest list editor's `#gl-modal` dialog and error banner from `static/js/guest-list.js`.
 - **The attendance estimate** is `guests/estimates.py`: an RSVP counts as itself; a pending guest counts by
   their household's `Household.likelihood` through `Household.LIKELIHOOD_BANDS` (low, high share), giving a
-  low–high range with the midpoint as "expected". Shown per event on the dashboard. Likelihood is set on the
+  low–high range with the midpoint as "expected". Shown per event on the dashboard. `side_breakdown()` splits
+  it by `Household.side` (share of the list vs share of who is expected) for the dashboard's "by side" card and
+  the guest list's side tiles; both use `headline_event()` (reception, else first RSVP event, else whole list). Likelihood is set on the
   contact sheet ("Coming?" column), the household edit form, and the admin; the default is "likely".
 - **Import** is `guests.resources.GuestResource`: one row per guest, household columns repeated, first row
   wins the household fields, `events` is semicolon-separated slugs that must already exist. Guests match on

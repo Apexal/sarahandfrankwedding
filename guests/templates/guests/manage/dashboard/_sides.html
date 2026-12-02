@@ -1,0 +1,66 @@
+{% comment %}
+The Sarah : Frank : both ratio, on paper and once likelihoods are applied. View: guests/estimates.py
+side_breakdown(), for the headline event or (no RSVP event yet) the whole guest list.
+{% endcomment %}
+<section class="mt-6" aria-labelledby="sides-heading">
+    <div class="card bg-base-200">
+        <div class="card-body gap-4 p-5">
+            <h2 id="sides-heading" class="font-sans font-semibold">
+                Who's coming, by side
+                <span class="font-normal opacity-70">· {% if sides.event %}{{ sides.event.name }}{% else %}the whole guest list{% endif %}</span>
+            </h2>
+            {% if sides.total.guests %}
+            <div class="space-y-2" aria-hidden="true">
+                <div class="grid grid-cols-[6rem_1fr] items-center gap-3 text-xs">
+                    <span class="opacity-70">On the list</span>
+                    <div class="flex h-4 overflow-hidden rounded-full bg-base-100">
+                        {% for row in sides.rows %}{% if row.list_share %}<div class="{% if row.side == 'sarah' %}bg-secondary{% elif row.side == 'frank' %}bg-neutral{% else %}bg-base-300{% endif %}" style="width: {{ row.list_share }}%"></div>{% endif %}{% endfor %}
+                    </div>
+                    <span class="opacity-70">Expected</span>
+                    <div class="flex h-4 overflow-hidden rounded-full bg-base-100">
+                        {% for row in sides.rows %}{% if row.expected_share %}<div class="{% if row.side == 'sarah' %}bg-secondary{% elif row.side == 'frank' %}bg-neutral{% else %}bg-base-300{% endif %}" style="width: {{ row.expected_share }}%"></div>{% endif %}{% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Side</th>
+                            <th class="text-right">On the list</th>
+                            <th class="text-right">Expected</th>
+                            <th class="text-right">Range</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in sides.rows %}
+                        <tr>
+                            <td>
+                                <span class="mr-1 inline-block h-3 w-3 rounded-sm align-middle {% if row.side == 'sarah' %}bg-secondary{% elif row.side == 'frank' %}bg-neutral{% else %}bg-base-300{% endif %}" aria-hidden="true"></span>
+                                {{ row.label }}
+                            </td>
+                            <td class="text-right tabular-nums">{{ row.estimate.guests }} <span class="opacity-60">({{ row.list_share }}%)</span></td>
+                            <td class="text-right tabular-nums font-semibold">~{{ row.estimate.expected }} <span class="font-normal opacity-60">({{ row.expected_share }}%)</span></td>
+                            <td class="text-right tabular-nums opacity-80">{{ row.estimate.low }}–{{ row.estimate.high }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Total</th>
+                            <th class="text-right tabular-nums">{{ sides.total.guests }}</th>
+                            <th class="text-right tabular-nums">~{{ sides.total.expected }}</th>
+                            <th class="text-right tabular-nums">{{ sides.total.low }}–{{ sides.total.high }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <p class="text-xs opacity-70">
+                Percentages are each side's share of the column. "Expected" counts yes RSVPs as coming and each pending guest by their household's likelihood.
+            </p>
+            {% else %}
+            <p class="text-sm opacity-70">No guests yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>

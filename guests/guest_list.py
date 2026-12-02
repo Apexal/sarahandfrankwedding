@@ -22,6 +22,7 @@ import structlog
 from django.db import transaction
 from django.db.models import Count, Q
 
+from guests.estimates import headline_event, side_breakdown
 from guests.models import CampaignRecipient, Event, Guest, Household, Rsvp, RsvpAnswer, split_names
 from pages.models import WeddingSettings
 
@@ -322,11 +323,15 @@ def totals() -> dict:
         .annotate(households=Count("id", distinct=True), guests=Count("guests", distinct=True))
         .order_by()
     }
+    estimate_event = headline_event()
+    breakdown = {row["side"]: row for row in side_breakdown(estimate_event)["rows"]}
     sides = [
         {
             "label": label,
             "households": by_side.get(value, {}).get("households", 0),
             "guests": by_side.get(value, {}).get("guests", 0),
+            "expected": breakdown[value]["estimate"].expected,
+            "expected_share": breakdown[value]["expected_share"],
         }
         for value, label in Household.Side.choices
     ]
@@ -335,4 +340,5 @@ def totals() -> dict:
         "empty_households": Household.objects.filter(guests__isnull=True).count(),
         **guest_counts,
         "sides": sides,
+        "estimate_event": estimate_event,
     }

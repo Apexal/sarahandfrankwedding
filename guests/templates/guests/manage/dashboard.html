@@ -46,6 +46,8 @@ RSVPs lead once `rsvp_open` is on, address collection leads before that. Copy bu
     </div>
     {% endwith %}
 
+    {% include "guests/manage/dashboard/_sides.html" %}
+
     {% if new_submissions or bounced %}
     <ul class="mt-4 space-y-2">
         {% if new_submissions %}

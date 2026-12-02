@@ -16,6 +16,7 @@
             <div class="stat-title">{{ side.label }}</div>
             <div class="stat-value text-2xl">{{ side.guests }}</div>
             <div class="stat-desc">guest{{ side.guests|pluralize }} in {{ side.households }} household{{ side.households|pluralize }}</div>
+            <div class="stat-desc" title="Expected to come, by RSVPs and household likelihood. The share is of everyone expected.">~{{ side.expected }} expected{% if totals.estimate_event %} at the {{ totals.estimate_event.name|lower }}{% endif %} · {{ side.expected_share }}%</div>
         </div>
         {% endfor %}
     </div>

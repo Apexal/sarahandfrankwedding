@@ -8,7 +8,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from guests.estimates import Estimate, attendance_estimate
+from guests.estimates import Estimate, attendance_estimate, side_breakdown
 from guests.models import (
     Campaign,
     CampaignRecipient,
@@ -303,6 +303,38 @@ class TestEstimate:
         html = admin_client.get(reverse("manage:dashboard")).content.decode()
         assert "Expected at the reception" in html
         assert "Unlikely: 2" in html
+
+
+@pytest.mark.django_db
+class TestSideBreakdown:
+    def test_whole_list_ratio_on_paper_and_expected(self, data):
+        # Sarah: Alice + Bob (certain). Frank: Carol (likely) + Dan + Eve (unlikely).
+        Household.objects.filter(pk=data.confirmed.pk).update(likelihood=Household.Likelihood.CERTAIN)
+        Household.objects.filter(pk=data.bounced.pk).update(likelihood=Household.Likelihood.UNLIKELY)
+        rows = {row["side"]: row for row in side_breakdown(None)["rows"]}
+        assert (rows["sarah"]["estimate"].guests, rows["frank"]["estimate"].guests) == (2, 3)
+        assert (rows["sarah"]["list_share"], rows["frank"]["list_share"], rows["both"]["list_share"]) == (40, 60, 0)
+        # Midpoints: Sarah 2 × 0.95 = 1.9; Frank 0.75 + 2 × 0.075 = 0.9. Sarah's side is ~68% of who comes.
+        assert (rows["sarah"]["expected_share"], rows["frank"]["expected_share"]) == (68, 32)
+
+    def test_event_uses_rsvps(self, data):
+        # Reception: Alice and Bob said yes; Frank's side is all pending.
+        Household.objects.filter(side=Household.Side.FRANK).update(likelihood=Household.Likelihood.UNLIKELY)
+        breakdown = side_breakdown(data.reception)
+        rows = {row["side"]: row for row in breakdown["rows"]}
+        assert (rows["sarah"]["estimate"].low, rows["sarah"]["estimate"].high) == (2, 2)
+        assert (rows["frank"]["estimate"].low, rows["frank"]["estimate"].high) == (0, 1)
+        assert breakdown["total"].guests == 5
+
+    def test_shown_on_dashboard_and_guest_list(self, admin_client, data):
+        html = admin_client.get(reverse("manage:dashboard")).content.decode()
+        assert 'id="sides-heading"' in html
+        html = admin_client.get(reverse("manage:guest_list")).content.decode()
+        assert "expected at the reception" in html
+
+    def test_empty(self, admin_client):
+        assert side_breakdown(None)["total"].guests == 0
+        assert admin_client.get(reverse("manage:dashboard")).status_code == 200
 
 
 @pytest.mark.django_db
