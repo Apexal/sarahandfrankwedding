@@ -20,7 +20,7 @@ from qrcode.image.svg import SvgPathImage
 
 from core.types import AppRequest
 from guests import exports
-from guests.estimates import attendance_estimate
+from guests.estimates import attendance_estimate, guest_list_estimate
 from guests.models import (
     Campaign,
     CampaignRecipient,
@@ -189,13 +189,14 @@ def dashboard(request: AppRequest) -> HttpResponse:
     new_submissions = ContactSubmission.objects.filter(status=ContactSubmission.Status.NEW).count()
     submissions_url = reverse("manage:submissions")
     events = _event_section()
+    # The summary row's attendance tile: the reception, else the first RSVP event (as seating picks).
+    headline_event = next((row for row in events if row["event"].slug == "reception"), events[0] if events else None)
     context = {
         "address": _address_section(),
         "events": events,
-        # The summary row's attendance tile: the reception, else the first RSVP event (as seating picks).
-        "headline_event": next(
-            (row for row in events if row["event"].slug == "reception"), events[0] if events else None
-        ),
+        "headline_event": headline_event,
+        # With no RSVP event yet, the expected-count tile estimates the whole guest list instead.
+        "headline_estimate": headline_event["estimate"] if headline_event else guest_list_estimate(),
         "responses": _response_section(),
         "questions": _question_section(),
         "recent_rsvps": list(

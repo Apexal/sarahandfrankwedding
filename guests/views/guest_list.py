@@ -17,7 +17,13 @@ from django.shortcuts import get_object_or_404, render, resolve_url
 from django.template.loader import render_to_string
 from django.utils.http import urlencode
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
-from django_htmx.http import HttpResponseClientRedirect, reswap, retarget, trigger_client_event
+from django_htmx.http import (
+    HttpResponseClientRedirect,
+    HttpResponseClientRefresh,
+    reswap,
+    retarget,
+    trigger_client_event,
+)
 
 from core.types import AppRequest
 from guests import guest_list
@@ -147,6 +153,11 @@ def guest_list_page(request: AppRequest) -> HttpResponse:
     if request.htmx and request.htmx.target == "household-list":
         return render(request, "guests/manage/guest_list/_list.html", context)
     context |= {
+        "invite_all": [
+            {"event": event, "missing": missing}
+            for event in events
+            if (missing := guest_list.households_not_invited(event).count())
+        ],
         "totals": guest_list.totals(),
         "quick_add": QuickAddForm(),
         "codes_frozen": WeddingSettings.load().codes_frozen,
@@ -258,6 +269,18 @@ def household_event(request: AppRequest, pk: int, event_pk: int) -> HttpResponse
             )
     guest_list.set_invitation(household, event, invited=invited)
     return _card_response(request, pk, close_modal=True)
+
+
+@staff_member_required
+@require_http_methods(["GET", "POST"])
+def event_invite_all(request: AppRequest, event_pk: int) -> HttpResponse:
+    """GET: the confirmation in the dialog. POST: invite every household not yet invited, then reload."""
+    event = get_object_or_404(Event, pk=event_pk)
+    if request.method == "GET":
+        missing = guest_list.households_not_invited(event).count()
+        return _modal(request, "_confirm_invite_all.html", {"event": event, "missing": missing})
+    guest_list.invite_all(event)
+    return HttpResponseClientRefresh()
 
 
 # --- Guests ----------------------------------------------------------------------------------

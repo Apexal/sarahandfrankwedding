@@ -16,6 +16,7 @@ urlpatterns = [
     path("guests/household/<int:pk>/events/<int:event_pk>/", guest_list.household_event, name="household_event"),
     path("guests/household/<int:pk>/guests/add/", guest_list.guest_add, name="guest_add"),
     path("guests/household/<int:pk>/guests/reorder/", guest_list.guests_reorder, name="guests_reorder"),
+    path("guests/events/<int:event_pk>/invite-all/", guest_list.event_invite_all, name="event_invite_all"),
     path("guests/guest/<int:pk>/edit/", guest_list.guest_edit, name="guest_edit"),
     path("guests/guest/<int:pk>/delete/", guest_list.guest_delete, name="guest_delete"),
     path("guests/guest/<int:pk>/move/", guest_list.guest_move, name="guest_move"),

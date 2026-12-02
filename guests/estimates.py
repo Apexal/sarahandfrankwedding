@@ -77,3 +77,10 @@ def attendance_estimate(event: Event) -> Estimate:
         no=answers.get(False, 0),
         pending={tier: by_tier.get(tier, 0) for tier in Household.Likelihood.values},
     )
+
+
+def guest_list_estimate() -> Estimate:
+    """The estimate for the whole guest list, before any event is set up: every guest is pending."""
+    rows = Guest.objects.values("household__likelihood").annotate(n=Count("id")).order_by()
+    by_tier = {row["household__likelihood"]: row["n"] for row in rows}
+    return Estimate(pending={tier: by_tier.get(tier, 0) for tier in Household.Likelihood.values})

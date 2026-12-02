@@ -1,0 +1,14 @@
+{% comment %}Inviting every household not yet invited to an event. Nothing is sent.{% endcomment %}
+<h3 id="gl-modal-title" class="text-lg font-semibold">Invite every household to {{ event.name }}?</h3>
+<p class="mt-2 text-sm">
+    {{ missing }} household{{ missing|pluralize }} will be added to {{ event.name }}. Nothing is sent to anyone: it only changes what their RSVP form asks{% if event.is_private %} and what their schedule shows{% endif %}, and who counts toward this event on the dashboard.
+</p>
+{% if event.is_private %}
+<p class="mt-2 text-sm text-warning">{{ event.name }} is marked private, so every household will see it on the schedule.</p>
+{% endif %}
+<form class="mt-4" hx-post="{% url 'manage:event_invite_all' event.pk %}">
+    <div class="modal-action">
+        <button type="button" class="btn btn-ghost btn-sm" data-gl-close autofocus>Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" {% if not missing %}disabled{% endif %}>Invite {{ missing }} household{{ missing|pluralize }}</button>
+    </div>
+</form>

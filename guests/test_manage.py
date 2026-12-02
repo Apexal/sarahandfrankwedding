@@ -289,6 +289,15 @@ class TestEstimate:
         assert estimate.yes == 0
         assert estimate.pending_total == 3
 
+    def test_dashboard_falls_back_to_the_whole_list_without_rsvp_events(self, admin_client, data):
+        Event.objects.update(rsvp_required=False)
+        Household.objects.filter(pk=data.bounced.pk).update(likelihood=Household.Likelihood.UNLIKELY)
+        response = admin_client.get(reverse("manage:dashboard"))
+        estimate = response.context["headline_estimate"]
+        # Five guests: three likely (1.8–2.7), two unlikely (0–0.3).
+        assert (estimate.low, estimate.high) == (1, 3)
+        assert "Expected guests" in response.content.decode()
+
     def test_dashboard_shows_it(self, admin_client, data):
         Household.objects.filter(pk=data.bounced.pk).update(likelihood=Household.Likelihood.UNLIKELY)
         html = admin_client.get(reverse("manage:dashboard")).content.decode()
@@ -581,3 +590,43 @@ class TestSeatingEditor:
             headers={"HX-Request": "true", "HX-Current-URL": "http://testserver/manage/seating/"},
         )
         assert "next=%2Fmanage%2Fseating%2F" in response["HX-Redirect"]
+
+
+@pytest.mark.django_db
+class TestInviteAll:
+    def test_page_offers_events_not_everyone_is_invited_to(self, admin_client, data):
+        rehearsal = Event.objects.create(name="Rehearsal dinner", slug="rehearsal", starts_at=data.now)
+        data.confirmed.invited_events.add(rehearsal)
+        html = admin_client.get(reverse("manage:guest_list")).content.decode()
+        url = reverse("manage:event_invite_all", kwargs={"event_pk": rehearsal.pk})
+        assert url in html
+        assert "invite 2 more" in html
+        assert reverse("manage:event_invite_all", kwargs={"event_pk": data.reception.pk}) not in html
+
+    def test_confirm_then_invite(self, admin_client, data):
+        brunch = Event.objects.create(name="Brunch", slug="brunch", starts_at=data.now)
+        data.missing.invited_events.add(brunch)
+        url = reverse("manage:event_invite_all", kwargs={"event_pk": brunch.pk})
+
+        confirm = admin_client.get(url, HTTP_HX_REQUEST="true")
+        assert confirm["HX-Retarget"] == "#gl-modal-body"
+        assert "2 households will be added to Brunch" in confirm.content.decode()
+
+        response = admin_client.post(url, HTTP_HX_REQUEST="true")
+        assert response["HX-Refresh"] == "true"
+        assert set(brunch.households.all()) == {data.confirmed, data.missing, data.bounced}
+        # Running it again adds nothing and does not trip the unique constraint.
+        admin_client.post(url, HTTP_HX_REQUEST="true")
+        assert brunch.households.count() == 3
+
+    def test_counts_follow(self, data):
+        from guests import guest_list
+
+        brunch = Event.objects.create(name="Brunch", slug="brunch", starts_at=data.now)
+        assert guest_list.invite_all(brunch) == 3
+        assert attendance_estimate(brunch).pending_total == 5
+
+    def test_non_staff_cannot_invite(self, user_client, data):
+        brunch = Event.objects.create(name="Brunch", slug="brunch", starts_at=data.now)
+        user_client.post(reverse("manage:event_invite_all", kwargs={"event_pk": brunch.pk}))
+        assert brunch.households.count() == 0

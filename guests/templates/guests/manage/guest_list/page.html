@@ -23,6 +23,17 @@ dialog: static/js/guest-list.js (CSP allows only 'self' scripts, so nothing is i
     </div>
     {% endif %}
 
+    {% if invite_all %}
+    <div class="mt-4 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Invite every household to an event">
+        <span class="opacity-80">Not everyone is invited to:</span>
+        {% for item in invite_all %}
+        <button type="button" class="btn btn-outline btn-xs" hx-get="{% url 'manage:event_invite_all' item.event.pk %}" hx-target="#gl-modal-body">
+            {{ item.event.name }} <span class="opacity-60">· invite {{ item.missing }} more</span>
+        </button>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <section class="mt-6" aria-labelledby="add-heading">
         <h2 id="add-heading" class="sr-only">Add a household</h2>
         {% include "guests/manage/guest_list/_quick_add.html" %}

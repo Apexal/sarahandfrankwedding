@@ -28,6 +28,8 @@ and the guest list editor.
   `rsvps_lost_by_uninvite()` first and show a confirm. Empty households are kept. Deletes with something to
   lose (`household_stakes()` / `guest_stakes()`) need the name typed. Confirmations render into the page's
   `<dialog>` via `HX-Retarget`, never a browser dialog; JS is `static/js/guest-list.js` (CSP: no inline).
+  `invite_all(event)` (the page's "Not everyone is invited to" buttons) adds every uninvited household to an
+  event after a confirm; it sends nothing. A new event starts with no households invited.
 - **The contact sheet** (`/manage/contacts/`, `guests/views/contacts.py`) is one row per household with
   the contact fields as cells (`COLUMNS`); each cell posts only its own field on `change` and the `<td>`
   comes back re-rendered (phone normalized, or the error with what was typed). The "Confirmed" cell sets

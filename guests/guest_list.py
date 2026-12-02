@@ -177,6 +177,20 @@ def set_invitation(household: Household, event: Event, *, invited: bool) -> int:
     return removed
 
 
+def households_not_invited(event: Event):
+    return Household.objects.exclude(invited_events=event)
+
+
+@transaction.atomic
+def invite_all(event: Event) -> int:
+    """Invite every household not yet invited to the event. Sends nothing; returns how many were added."""
+    through = Household.invited_events.through
+    pks = list(households_not_invited(event).values_list("pk", flat=True))
+    through.objects.bulk_create([through(household_id=pk, event_id=event.pk) for pk in pks])
+    logger.info("event_invited_all", event_id=event.pk, households_added=len(pks))
+    return len(pks)
+
+
 # --- Plus-ones -------------------------------------------------------------------------------
 
 
