@@ -26,6 +26,24 @@
                     </div>
                 </div>
                 {% include "guests/manage/_progress.html" with row=row.progress %}
+                {% with estimate=row.estimate %}
+                <div class="text-sm">
+                    <p>
+                        Expected <span class="font-semibold tabular-nums">~{{ estimate.expected }}</span>
+                        <span class="opacity-70">(range <span class="tabular-nums">{{ estimate.low }}–{{ estimate.high }}</span>)</span>:
+                        {{ row.yes }} said yes, plus a share of the {{ row.pending }} pending by how likely each household is to come.
+                    </p>
+                    {% if row.pending %}
+                    <ul class="mt-2 flex flex-wrap gap-1" aria-label="Pending guests by likelihood">
+                        {% for tier in estimate.tiers %}
+                        {% if tier.pending %}
+                        <li><span class="badge badge-sm badge-outline tabular-nums" title="We assume {{ tier.band }} of them come">{{ tier.label }}: {{ tier.pending }} <span class="opacity-60">· {{ tier.band }}</span></span></li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endwith %}
             </div>
         </div>
         {% endfor %}

@@ -6,7 +6,8 @@
         {% for error in form.non_field_errors %}<p class="text-sm text-error">{{ error }}</p>{% endfor %}
         <div class="grid grid-cols-2 gap-2">
             {% include "guests/manage/guest_list/_field.html" with field=form.name class="col-span-2" show_help=True %}
-            {% include "guests/manage/guest_list/_field.html" with field=form.side class="col-span-2" %}
+            {% include "guests/manage/guest_list/_field.html" with field=form.side %}
+            {% include "guests/manage/guest_list/_field.html" with field=form.likelihood %}
         </div>
         <fieldset class="grid grid-cols-2 gap-2">
             <legend class="mb-1 text-sm font-semibold">Contact</legend>

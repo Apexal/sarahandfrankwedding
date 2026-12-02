@@ -16,6 +16,7 @@ reads for the household order; the guest <ul> is a SortableJS list shared across
                 <h2 class="font-display text-xl leading-tight break-words">{{ household.name }}</h2>
                 <ul class="mt-1 flex flex-wrap gap-1" aria-label="Status">
                     <li><span class="badge badge-sm {% if household.side == 'sarah' %}badge-secondary{% elif household.side == 'frank' %}badge-neutral{% else %}badge-outline{% endif %}">{{ household.get_side_display }}</span></li>
+                    {% if household.likelihood != "likely" %}<li><span class="badge badge-sm {% if household.likelihood == 'certain' %}badge-info{% else %}badge-outline border-dashed{% endif %}" title="How likely they are to come">{{ household.get_likelihood_display }}</span></li>{% endif %}
                     {% if not guests %}<li><span class="badge badge-sm badge-warning">Empty</span></li>{% endif %}
                     {% if household.address_confirmed %}
                     <li><span class="badge badge-sm badge-success">Address confirmed</span></li>

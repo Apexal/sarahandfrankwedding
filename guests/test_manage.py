@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from guests.estimates import Estimate, attendance_estimate
 from guests.models import (
     Campaign,
     CampaignRecipient,
@@ -253,6 +254,46 @@ class TestDashboard:
         admin_client.get(reverse("manage:dashboard"))
         with django_assert_max_num_queries(35):
             admin_client.get(reverse("manage:dashboard"))
+
+
+class TestEstimate:
+    def test_answers_count_as_themselves(self):
+        estimate = Estimate(yes=10, no=5, pending={})
+        assert (estimate.low, estimate.expected, estimate.high) == (10, 10, 10)
+
+    def test_pending_guests_count_by_their_tier(self):
+        # certain 10 → 9–10, likely 10 → 6–9, maybe 10 → 3–6, unlikely 20 → 0–3.
+        estimate = Estimate(yes=2, pending={"certain": 10, "likely": 10, "maybe": 10, "unlikely": 20})
+        assert estimate.pending_total == 50
+        assert (estimate.low, estimate.high) == (2 + 18, 2 + 28)
+        assert estimate.expected == 25
+
+    def test_partial_people_round_outward(self):
+        estimate = Estimate(pending={"maybe": 1})
+        assert (estimate.low, estimate.high) == (0, 1)
+
+    @pytest.mark.django_db
+    def test_from_the_database(self, data):
+        # Reception: Alice and Bob yes; Carol (The Missings) and Dan + Eve (The Bounceds) pending.
+        Household.objects.filter(pk=data.bounced.pk).update(likelihood=Household.Likelihood.UNLIKELY)
+        Household.objects.filter(pk=data.missing.pk).update(likelihood=Household.Likelihood.CERTAIN)
+        estimate = attendance_estimate(data.reception)
+        assert (estimate.yes, estimate.no) == (2, 0)
+        assert estimate.pending == {"certain": 1, "likely": 0, "maybe": 0, "unlikely": 2}
+        assert (estimate.low, estimate.high) == (2, 4)
+
+    @pytest.mark.django_db
+    def test_ignores_rsvps_for_events_the_household_is_no_longer_invited_to(self, data):
+        data.confirmed.invited_events.set([data.ceremony])
+        estimate = attendance_estimate(data.reception)
+        assert estimate.yes == 0
+        assert estimate.pending_total == 3
+
+    def test_dashboard_shows_it(self, admin_client, data):
+        Household.objects.filter(pk=data.bounced.pk).update(likelihood=Household.Likelihood.UNLIKELY)
+        html = admin_client.get(reverse("manage:dashboard")).content.decode()
+        assert "Expected at the reception" in html
+        assert "Unlikely: 2" in html
 
 
 @pytest.mark.django_db

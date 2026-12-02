@@ -124,6 +124,23 @@ class Household(TimestampedModel):
         FRANK = "frank", "Frank's side"
         BOTH = "both", "Both"
 
+    class Likelihood(models.TextChoices):
+        """Our guess at whether they will come, for the attendance estimate. An RSVP replaces it."""
+
+        CERTAIN = "certain", "Certain"
+        LIKELY = "likely", "Likely"
+        MAYBE = "maybe", "Maybe"
+        UNLIKELY = "unlikely", "Unlikely"
+
+    #: The share of a tier's pending guests we expect to come: (low, high). The estimate's range is the sum
+    #: of the lows to the sum of the highs; its midpoint is the single "expected" number.
+    LIKELIHOOD_BANDS = {
+        Likelihood.CERTAIN: (0.9, 1.0),
+        Likelihood.LIKELY: (0.6, 0.9),
+        Likelihood.MAYBE: (0.3, 0.6),
+        Likelihood.UNLIKELY: (0.0, 0.15),
+    }
+
     name = models.CharField(
         max_length=200,
         unique=True,
@@ -136,6 +153,12 @@ class Household(TimestampedModel):
         help_text="Generated. The token in the save-the-date link and the code on the invitation.",
     )
     side = models.CharField(max_length=8, choices=Side, default=Side.BOTH)
+    likelihood = models.CharField(
+        max_length=8,
+        choices=Likelihood,
+        default=Likelihood.LIKELY,
+        help_text="How likely they are to come. Feeds the attendance estimate until they RSVP.",
+    )
 
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=16, blank=True, help_text="For texting the save-the-date link.")

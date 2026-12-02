@@ -12,6 +12,16 @@ to find the same column on the next row.
                class="checkbox checkbox-sm {% if cell.saved %}checkbox-success{% endif %}"
                hx-post="{% url 'manage:contact_cell' household.pk cell.field %}" {% if cell.value %}checked{% endif %} />
     </label>
+    {% elif cell.type == "select" %}
+    <select id="c-{{ household.pk }}-{{ cell.field }}" name="{{ cell.field }}" data-col="{{ cell.field }}"
+            aria-label="{{ cell.label }} {{ household.name }}"
+            class="select select-xs {{ cell.width }} {% if cell.error %}select-error{% elif cell.saved %}select-success{% endif %}"
+            hx-post="{% url 'manage:contact_cell' household.pk cell.field %}">
+        {% for value, label in cell.choices %}
+        <option value="{{ value }}" {% if value == cell.value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    {% if cell.error %}<p class="mt-0.5 max-w-60 text-[0.7rem] text-error">{{ cell.error }}</p>{% endif %}
     {% else %}
     <input id="c-{{ household.pk }}-{{ cell.field }}" type="{{ cell.type }}" name="{{ cell.field }}" value="{{ cell.value }}"
            data-col="{{ cell.field }}" placeholder="{{ cell.label }}" autocomplete="off" spellcheck="false"

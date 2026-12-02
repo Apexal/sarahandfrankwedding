@@ -20,6 +20,7 @@ from qrcode.image.svg import SvgPathImage
 
 from core.types import AppRequest
 from guests import exports
+from guests.estimates import attendance_estimate
 from guests.models import (
     Campaign,
     CampaignRecipient,
@@ -80,7 +81,7 @@ def _address_section() -> dict:
 
 
 def _event_section() -> list[dict]:
-    """Per RSVP-required event: invited guests (household M2M × guests), yes, no, and pending."""
+    """Per RSVP-required event: invited guests (household M2M × guests), yes, no, pending, and the estimate."""
     events = list(Event.objects.filter(rsvp_required=True).annotate(invited=Count("households__guests")))
     counts: dict[tuple[int, bool], int] = {
         (row["event_id"], row["attending"]): row["n"]
@@ -101,6 +102,7 @@ def _event_section() -> list[dict]:
                 "no": no,
                 "pending": max(event.invited - yes - no, 0),
                 "progress": _progress("Responded", done=yes + no, total=event.invited),
+                "estimate": attendance_estimate(event),
             }
         )
     return section

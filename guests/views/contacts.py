@@ -1,6 +1,7 @@
 """The contact sheet at /manage/contacts/: every household on one scrolling table, contact fields as cells.
 
-Built for typing in a lot of emails, phone numbers, and addresses at once. Each cell saves on its own when
+Built for typing in a lot of emails, phone numbers, and addresses at once, and for rating every household's
+likelihood of coming in one pass. Each cell saves on its own when
 it changes (an HTMX post of that one field) and comes back re-rendered, so the phone shows normalized and a
 bad email shows its error in place. Rows are households because that is where contact details live: the
 household email is what campaigns send to, and the envelope goes to the household address. Keyboard
@@ -29,6 +30,7 @@ CHANGED = "contacts-changed"
 #: The editable columns, in order: field name → (header, input type, width class, wanted).
 #: A "wanted" cell is tinted while it is empty, so the gaps stand out while scrolling.
 COLUMNS = {
+    "likelihood": ("Coming?", "select", "w-28", False),
     "email": ("Email", "email", "w-60", True),
     "phone": ("Phone", "tel", "w-36", True),
     "address_line1": ("Address", "text", "w-56", True),
@@ -81,6 +83,7 @@ def _cell(household: Household, field: str, *, value=None, error: str = "", save
         "error": error,
         "saved": saved,
         "bounced": field == "email" and household.email_bounced_at is not None,
+        "choices": Household._meta.get_field(field).choices if input_type == "select" else None,
     }
 
 

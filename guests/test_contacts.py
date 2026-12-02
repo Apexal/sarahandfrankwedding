@@ -107,6 +107,22 @@ class TestCell:
         empty.refresh_from_db()
         assert empty.city == "Evanston"
 
+    def test_likelihood_select(self, admin_client, households):
+        empty = households["empty"]
+        response = admin_client.post(cell_url(empty, "likelihood"), {"likelihood": "unlikely"})
+        html = response.content.decode()
+        assert '<option value="unlikely" selected>' in html
+        assert "select-success" in html
+        empty.refresh_from_db()
+        assert empty.likelihood == Household.Likelihood.UNLIKELY
+
+    def test_likelihood_rejects_an_unknown_tier(self, admin_client, households):
+        empty = households["empty"]
+        response = admin_client.post(cell_url(empty, "likelihood"), {"likelihood": "never"})
+        assert "Select a valid choice" in response.content.decode()
+        empty.refresh_from_db()
+        assert empty.likelihood == Household.Likelihood.LIKELY
+
     def test_phone_is_normalized(self, admin_client, households):
         empty = households["empty"]
         response = admin_client.post(cell_url(empty, "phone"), {"phone": "(773) 555-0199"})

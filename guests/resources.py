@@ -154,6 +154,7 @@ class HouseholdResource(resources.ModelResource):
             "name",
             "invite_code",
             "side",
+            "likelihood",
             "email",
             "phone",
             "address_line1",

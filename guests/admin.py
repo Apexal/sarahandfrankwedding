@@ -85,6 +85,7 @@ class HouseholdAdmin(ExportMixin, admin.ModelAdmin):
     list_display = (
         "name",
         "side",
+        "likelihood",
         "guest_count",
         "invited_events_display",
         "address_confirmed",
@@ -96,6 +97,7 @@ class HouseholdAdmin(ExportMixin, admin.ModelAdmin):
     )
     list_filter = (
         "side",
+        "likelihood",
         AddressConfirmedFilter,
         RespondedFilter,
         "invited_events",
@@ -106,7 +108,10 @@ class HouseholdAdmin(ExportMixin, admin.ModelAdmin):
     search_fields = ("name", "invite_code", "guests__first_name", "guests__last_name")
     readonly_fields = ("invite_code", "save_the_date_link")
     fieldsets = (
-        (None, {"fields": ("name", "side", "invite_code", "save_the_date_link", "invited_events", "notes")}),
+        (
+            None,
+            {"fields": ("name", "side", "likelihood", "invite_code", "save_the_date_link", "invited_events", "notes")},
+        ),
         ("Contact", {"fields": ("email", "phone", "email_opt_out", "email_bounced_at")}),
         (
             "Mailing address",

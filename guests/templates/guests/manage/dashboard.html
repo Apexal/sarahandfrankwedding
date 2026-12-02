@@ -32,6 +32,13 @@ RSVPs lead once `rsvp_open` is on, address collection leads before that. Copy bu
             <div class="stat-value text-2xl tabular-nums text-success">{{ headline_event.yes }} <span class="text-base font-normal text-base-content opacity-60">/ {{ headline_event.invited }}</span></div>
             <div class="stat-desc">{{ headline_event.no }} declined · {{ headline_event.pending }} pending</div>
         </div>
+        {% with estimate=headline_event.estimate %}
+        <div class="stat py-3">
+            <div class="stat-title">Expected at the {{ headline_event.event.name|lower }}</div>
+            <div class="stat-value text-2xl tabular-nums">~{{ estimate.expected }}</div>
+            <div class="stat-desc">likely {{ estimate.low }}–{{ estimate.high }} · <a href="#events-heading" class="link">how</a></div>
+        </div>
+        {% endwith %}
         {% endif %}
     </div>
     {% endwith %}

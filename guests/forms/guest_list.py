@@ -64,6 +64,7 @@ class HouseholdForm(DaisyFormMixin, forms.ModelForm):
         fields = (
             "name",
             "side",
+            "likelihood",
             "email",
             "phone",
             "email_opt_out",
