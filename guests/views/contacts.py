@@ -45,6 +45,7 @@ COLUMNS = {
 MISSING_CHOICES = [
     ("", "All"),
     ("any", "Missing something"),
+    ("none", "No contact info"),
     ("email", "No email"),
     ("phone", "No phone"),
     ("address", "No address"),
@@ -54,6 +55,7 @@ MISSING_CHOICES = [
 _NO_ADDRESS = Q(address_line1="") | Q(city="") | Q(postal_code="")
 _MISSING = {
     "any": Q(email="") | Q(phone="") | _NO_ADDRESS,
+    "none": Q(email="") & Q(phone=""),
     "email": Q(email=""),
     "phone": Q(phone=""),
     "address": _NO_ADDRESS,

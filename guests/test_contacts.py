@@ -64,6 +64,7 @@ class TestSheet:
             ("address", {"The Empties", "The Bounceds"}),
             ("unconfirmed", {"The Empties", "The Bounceds"}),
             ("any", {"The Empties", "The Bounceds"}),
+            ("none", {"The Empties"}),
             ("", {"The Fulls", "The Empties", "The Bounceds"}),
         ],
     )
