@@ -119,6 +119,7 @@ class TestContextBuilders:
         assert context.wedding_city == "Chicago, Illinois"
         assert context.save_the_date_url == household.save_the_date_url
         assert context.ics_url.endswith("/save-the-date/event.ics")
+        assert context.google_calendar_url.startswith("https://calendar.google.com/calendar/render?action=TEMPLATE")
         assert context.contact_email == "hello@example.com"
 
     def test_rsvp_nudge_and_announcement_contexts(self, wedding, households):
@@ -147,6 +148,8 @@ class TestSeededTemplates:
             assert defaults["contact_email"] in html, key
             assert subject, key
             assert "djlint" not in row.html_body_template, key
+            if "ics_url" in defaults:
+                assert defaults["google_calendar_url"].replace("&", "&amp;") in html, key
 
     def test_reseeding_keeps_existing_rows(self):
         from django.apps import apps
@@ -161,6 +164,26 @@ class TestSeededTemplates:
         row.refresh_from_db()
         assert row.subject_template == "Edited by hand"
         assert EmailTemplateVersion.objects.filter(template_key__in=TEMPLATE_KEYS).count() == len(TEMPLATE_KEYS)
+
+    def test_google_calendar_link_migration_updates_only_untouched_lines(self):
+        from django.apps import apps
+
+        migration = importlib.import_module("guests.migrations.0007_email_google_calendar_link")
+        untouched = EmailTemplateVersion.objects.get(template_key="save_the_date")
+        edited = EmailTemplateVersion.objects.get(template_key="address_nudge")
+        assert migration.NEW_LINE in untouched.html_body_template  # seeded from the current file
+        untouched.html_body_template = untouched.html_body_template.replace(migration.NEW_LINE, migration.OLD_LINE)
+        untouched.save()
+        edited.html_body_template = "<p>Rewritten by hand</p>"
+        edited.save()
+
+        migration.forwards(apps, None)
+
+        untouched.refresh_from_db()
+        edited.refresh_from_db()
+        assert migration.NEW_LINE in untouched.html_body_template
+        assert migration.OLD_LINE not in untouched.html_body_template
+        assert edited.html_body_template == "<p>Rewritten by hand</p>"
 
 
 # --- Starting and sending --------------------------------------------------------------

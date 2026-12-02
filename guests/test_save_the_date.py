@@ -1,13 +1,15 @@
 """The digital save-the-date: personalized and generic pages, and the calendar file."""
 
+import re
 from datetime import UTC, date, datetime
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from guests.ics import escape_text, fold, ics_filename, render_ics
+from guests.ics import escape_text, fold, google_calendar_url, ics_filename, render_ics
 from guests.models import ContactSubmission, Guest, Household
 from guests.session import RSVP_HOUSEHOLD_SESSION_KEY
 from pages.middleware import SESSION_UNLOCK_KEY
@@ -124,8 +126,7 @@ class TestPersonalizedPage:
         assert response.status_code == 200
         html = response.content.decode()
         assert "Thank you, Bob &amp; Carol!" in html
-        assert f'href="{reverse("pages:home")}"' in html
-        assert "Visit our website" in html
+        assert "Visit our website" not in html
         assert "<form" not in html
 
         household.refresh_from_db()
@@ -194,6 +195,23 @@ class TestPersonalizedPage:
         assert 'class="std-stage is-done"' in html
         html = client.post(personalized_url, address_payload()).content.decode()
         assert 'class="std-stage is-done"' in html
+
+    def test_stands_alone_without_site_links_or_footer(self, client, household, personalized_url):
+        configure(save_the_date_open=True)
+        letter = reverse("save_the_date:personalized_letter", kwargs={"code": household.invite_code})
+        for url in (personalized_url, letter, GENERIC):
+            html = client.get(url).content.decode()
+            assert "<footer" not in html, url
+            assert "<nav" not in html, url
+            hrefs = set(re.findall(r'href="([^"]*)"', html))
+            site_links = {
+                href
+                for href in hrefs
+                if href.startswith("/")
+                and not href.startswith(("/save-the-date/", "/static/"))
+                and not href.endswith((".css", ".ico", ".png", ".svg", ".webp"))
+            }
+            assert not site_links, (url, site_links)
 
     def test_unusable_phone_is_rejected(self, client, household, personalized_url):
         response = client.post(personalized_url, address_payload(phone="call me"))
@@ -305,7 +323,6 @@ class TestGenericPage:
         assert response.status_code == 200
         html = response.content.decode()
         assert "Thank you!" in html
-        assert f'href="{reverse("pages:home")}"' in html
         assert "<form" not in html
 
         submission = ContactSubmission.objects.get()
@@ -348,11 +365,12 @@ class TestGenericPage:
 
 @pytest.mark.django_db
 class TestCalendarFile:
-    def test_serves_an_all_day_event_as_an_attachment(self, client, wedding):
+    def test_serves_an_all_day_event_inline(self, client, wedding):
         response = client.get(ICS)
         assert response.status_code == 200
         assert response["Content-Type"] == "text/calendar; charset=utf-8"
-        assert response["Content-Disposition"] == 'attachment; filename="sarah-and-frank-wedding.ics"'
+        # Inline, so iOS Safari offers "Add to Calendar" instead of saving to Files.
+        assert response["Content-Disposition"] == 'inline; filename="sarah-and-frank-wedding.ics"'
         body = response.content.decode()
         assert body.startswith("BEGIN:VCALENDAR\r\n")
         assert body.endswith("END:VCALENDAR\r\n")
@@ -379,6 +397,29 @@ class TestCalendarFile:
         unfolded = body.replace("\r\n ", "")
         assert "September 18\\, 2027 in Chicago\\, Illinois. Details: https://sarahandfrank.wedding" in unfolded
         assert body == render_ics(wedding, site_url="https://sarahandfrank.wedding", now=now)
+
+    def test_google_calendar_link_carries_the_same_all_day_event(self, wedding):
+        url = google_calendar_url(wedding, site_url="https://sarahandfrank.wedding/")
+        parts = urlsplit(url)
+        assert f"{parts.scheme}://{parts.netloc}{parts.path}" == "https://calendar.google.com/calendar/render"
+        params = {key: values[0] for key, values in parse_qs(parts.query).items()}
+        assert params == {
+            "action": "TEMPLATE",
+            "text": "Sarah & Frank's wedding",
+            "dates": "20270918/20270919",
+            "details": "Sarah & Frank are getting married on September 18, 2027 in Chicago, Illinois. "
+            "Details: https://sarahandfrank.wedding",
+            "location": "Chicago, Illinois",
+        }
+
+    def test_google_calendar_link_omits_the_location_without_a_city(self, wedding):
+        configure(wedding_city="")
+        assert "location=" not in google_calendar_url(WeddingSettings.load())
+
+    def test_page_offers_the_google_calendar_link(self, client, wedding):
+        configure(save_the_date_open=True)
+        response = client.get(GENERIC)
+        assert google_calendar_url(WeddingSettings.load()).replace("&", "&amp;") in response.content.decode()
 
     def test_omits_the_location_without_a_city(self, wedding):
         configure(wedding_city="")

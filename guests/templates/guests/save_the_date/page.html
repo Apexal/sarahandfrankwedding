@@ -10,6 +10,9 @@ static/js/save-the-date.js the clicks). The envelope is _envelope.html and the l
 _letter.html. `opened` (set by the view after a submit, with form errors, or on the `letter/`
 URLs) renders the letter already open with no envelope; without JavaScript it is an
 ordinary page either way.
+
+The save-the-date stands alone: no site nav, no "explore" links, no footer. It goes out before
+the site opens, so nothing on it points to the main site.
 {% endcomment %}
 {% block head_title %}Save the Date · {{ wedding.couple_names }}{% endblock head_title %}
 {% block extra_head %}
@@ -17,6 +20,7 @@ ordinary page either way.
 {% endblock extra_head %}
 {% block body_class %}{{ block.super }} std-page{% endblock body_class %}
 {% block navbar %}{% endblock navbar %}
+{% block footer %}{% endblock footer %}
 {% block content %}
 <section class="std-stage {% if opened %}is-done{% else %}is-sealed{% endif %}" data-envelope aria-labelledby="letter-title">
     {% if not opened %}
@@ -33,10 +37,4 @@ ordinary page either way.
     </svg>
 </button>
 {% endif %}
-<nav aria-label="Site" class="std-explore flex flex-col items-center gap-5 border-t border-gold px-6 pt-12 pb-14 sm:px-16">
-    <p class="eyebrow">Explore the site</p>
-    <ul class="flex flex-wrap justify-center gap-x-[clamp(20px,2.5vw,36px)] gap-y-1">
-        {% include "core/includes/nav_links.html" with current=request.resolver_match.view_name %}
-    </ul>
-</nav>
 {% endblock content %}

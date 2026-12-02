@@ -1,0 +1,18 @@
+{% load static %}
+{% comment %}
+The stamp on the envelope's address side, drawn as one SVG so it scales as a unit. 64 x 76 units:
+a hairline black border (0.8 units, about 1px on screen) around the pen drawing of the church (static/img/church-stamp-240.webp:
+church_stamp.png in greyscale, contrast stretched). The perforated edge is a CSS mask
+(`.env-stamp-paper` in static/css/save-the-date.css). Included by _envelope.html.
+{% endcomment %}
+<svg class="env-stamp-art" viewBox="0 0 64 76" aria-hidden="true" focusable="false">
+    <defs>
+        <clipPath id="env-stamp-panel">
+            <rect x="4.8" y="4.8" width="54.4" height="66.4" />
+        </clipPath>
+    </defs>
+    <rect width="64" height="76" fill="#fffaf0" />
+    <rect x="4" y="4" width="56" height="68" fill="#000" />
+    <rect x="4.8" y="4.8" width="54.4" height="66.4" fill="#fff" />
+    <image href="{% static 'img/church-stamp-240.webp' %}" x="4.8" y="4.8" width="54.4" height="66.4" preserveAspectRatio="xMidYMid slice" clip-path="url(#env-stamp-panel)" />
+</svg>

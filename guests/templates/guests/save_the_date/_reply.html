@@ -10,7 +10,6 @@ its scroll position. Without JavaScript the form posts normally and the whole pa
         <div id="thank-you" class="mx-auto flex w-full max-w-[640px] flex-col items-center gap-5 text-center">
             <h2 tabindex="-1" class="heading focus:outline-none">Thank you{% if household %}, {{ household.contact_names }}{% endif %}!</h2>
             <p class="text-lede">We have your address. Watch the mail for your invitation in the new year.</p>
-            <a href="{% url 'pages:home' %}" class="button button-primary mt-3">Visit our website</a>
         </div>
     </div>
     {% else %}

@@ -23,6 +23,7 @@ from guests.email_contexts import (
     RsvpConfirmationContext,
     RsvpReceivedInternalContext,
     common_fields,
+    google_calendar_url,
     ics_url,
     rsvp_deadline_display,
     rsvp_url,
@@ -182,6 +183,7 @@ def _notify(household: Household, wedding: WeddingSettings, summary: dict, *, to
             edit_url=rsvp_url(),
             rsvp_deadline_display=rsvp_deadline_display(wedding),
             ics_url=ics_url(),
+            google_calendar_url=google_calendar_url(wedding),
         )
         _send(service, template_key=RSVP_CONFIRMATION, to_email=to_email, context=confirmation, household=household)
     if wedding.contact_email:

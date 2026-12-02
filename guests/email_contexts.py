@@ -34,12 +34,17 @@ _PREVIEW_COMMON = {
     "site_url": _PREVIEW_SITE_URL,
     "contact_email": "hello@sarahandfrank.wedding",
 }
+_PREVIEW_GOOGLE_CALENDAR_URL = (
+    "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sarah+%26+Frank%27s+wedding"
+    "&dates=20270918%2F20270919&location=Chicago%2C+Illinois"
+)
 _PREVIEW_SAVE_THE_DATE = {
     **_PREVIEW_COMMON,
     "household_name": "The Joneses",
     "wedding_date_display": "September 18, 2027",
     "wedding_city": "Chicago, Illinois",
     "ics_url": f"{_PREVIEW_SITE_URL}/save-the-date/event.ics",
+    "google_calendar_url": _PREVIEW_GOOGLE_CALENDAR_URL,
 }
 
 
@@ -53,6 +58,7 @@ class SaveTheDateContext:
     wedding_city: str
     save_the_date_url: str
     ics_url: str
+    google_calendar_url: str
     site_url: str
     contact_email: str
 
@@ -67,6 +73,7 @@ class AddressNudgeContext:
     wedding_city: str
     save_the_date_url: str
     ics_url: str
+    google_calendar_url: str
     site_url: str
     contact_email: str
 
@@ -124,6 +131,7 @@ class AnnouncementContext:
         "edit_url": f"{_PREVIEW_SITE_URL}/rsvp/",
         "rsvp_deadline_display": "August 1, 2027",
         "ics_url": f"{_PREVIEW_SITE_URL}/save-the-date/event.ics",
+        "google_calendar_url": _PREVIEW_GOOGLE_CALENDAR_URL,
     }
 )
 @dataclass(frozen=True, slots=True)
@@ -136,6 +144,7 @@ class RsvpConfirmationContext:
     edit_url: str
     rsvp_deadline_display: str
     ics_url: str
+    google_calendar_url: str
     site_url: str
     save_the_date_url: str
     contact_email: str
@@ -190,6 +199,12 @@ def ics_url() -> str:
     return f"{site_url()}/save-the-date/event.ics"
 
 
+def google_calendar_url(wedding: WeddingSettings) -> str:
+    from guests.ics import google_calendar_url as build  # guests.ics imports this module
+
+    return build(wedding, site_url=site_url())
+
+
 def rsvp_url() -> str:
     return f"{site_url()}/rsvp/"
 
@@ -228,6 +243,7 @@ def _save_the_date_fields(household: Household, wedding: WeddingSettings) -> dic
         "wedding_date_display": wedding_date_display(wedding),
         "wedding_city": wedding.wedding_city,
         "ics_url": ics_url(),
+        "google_calendar_url": google_calendar_url(wedding),
     }
 
 

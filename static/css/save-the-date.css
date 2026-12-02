@@ -4,7 +4,7 @@
    The stage is in one of three states:
    - `is-sealed`: the envelope rises in address-side up and waits for a click.
    - `is-open`: it turns over, the seal lifts, the flap opens, and a letter folded in thirds
-     slides out, unfolds, and grows to full size (1.2s turn, then a 7.2s timeline).
+     slides out, unfolds, and grows to full size (1.6s turn, then a 9.4s timeline).
    - `is-done`: the letter as an ordinary page. The server renders this after a submit or with
      form errors, and it is also what anyone without JavaScript sees: the envelope rules below
      only apply under `html.js`, which the script sets before the body is parsed.
@@ -38,20 +38,16 @@
     }
 
     /* The page behind the envelope (`body.std-page`, set by page.html): a deep espresso with fine white
-       pinstripes, and the "Explore the site" links lightened to read on it. */
+       pinstripes. No vertical rubber-band past either end: the root scroller is `html`, so it needs
+       the rule as well as the body. */
+    html:has(> body.std-page) {
+        overscroll-behavior-y: none;
+    }
+
     .std-page {
+        overscroll-behavior-y: none;
         background-color: color-mix(in oklab, var(--color-espresso) 82%, #000);
         background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgb(255 255 255 / 0.28) 8px 9px);
-    }
-
-    .std-explore .eyebrow,
-    .std-explore .nav-link {
-        color: var(--color-ivory);
-    }
-
-    .std-explore .nav-link:hover,
-    .std-explore .nav-link[aria-current="page"] {
-        color: #fff;
     }
 
     @media (max-width: 640px) {
@@ -296,12 +292,32 @@
     /* ---- The envelope's look ------------------------------------------------------------- */
 
     /* White paper and black ink. Every face is the same white, so the flap is set off by a soft
-       shadow and the inside of the envelope is a pale grey. */
+       shadow and the inside of the envelope is a pale grey.
+
+       The paper texture: a fine warm grain over faint horizontal fibres, two tiling SVG noise
+       images (data: URIs, which the CSP's img-src allows). It goes on the envelope's own paper,
+       outside and in, never the lining (.env-inside) or the letter. Each working layer starts at
+       the same point as the turning face it replaces (pocket and pocket face, flap and flap face,
+       back and both faces), so the texture lines up at the swap. */
+    .std-stage {
+        --env-paper: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27220%27 height=%27220%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.36 0 0 0 0 0.31 0 0 0 0 0.26 0 0 0 0.075 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27360%27 height=%27360%27%3E%3Cfilter id=%27f%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.012 0.09%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.33 0 0 0 0.05 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23f%29%27/%3E%3C/svg%3E");
+    }
+
+    .env-back,
+    .env-face-front,
+    .env-face-back,
+    .env-pocket,
+    .env-pocket-face,
+    .env-flap,
+    .env-flap-face {
+        background-color: #fff;
+        background-image: var(--env-paper);
+    }
+
     .env-back,
     .env-face-front,
     .env-face-back {
         box-sizing: border-box;
-        background: #fff;
         border: 1px solid rgb(0 0 0 / 0.12);
     }
 
@@ -311,7 +327,6 @@
 
     .env-pocket {
         z-index: 3;
-        background: #fff;
         clip-path: polygon(0 0, 50% 36.9%, 100% 0, 100% 100%, 0 100%);
     }
 
@@ -335,7 +350,6 @@
     .env-flap {
         position: absolute;
         inset: 0;
-        background: #fff;
         clip-path: polygon(0 0, 100% 0, 100% 60.9%, 50% 100%, 0 60.9%);
     }
 
@@ -343,20 +357,18 @@
         position: absolute;
         top: calc(100% - var(--seal) / 2);
         left: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         width: var(--seal);
         height: var(--seal);
         margin-left: calc(var(--seal) / -2);
-        border-radius: 50%;
-        background: #000;
-        color: #fff;
-        box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
-        font-family: var(--font-script);
-        font-size: calc(var(--seal) * 0.38);
-        line-height: 1;
-        white-space: nowrap;
+        /* The wax seal is a cut-out photo (static/img/seal-240.webp): the shadow follows its edge. */
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+    }
+
+    .env-seal img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
     }
 
     /* On the turning envelope the seal is a sibling of the flap, not a child, so the flap's clip
@@ -388,7 +400,6 @@
         right: 0;
         top: 36.5%;
         height: 63.5%;
-        background: #fff;
         clip-path: polygon(0 0, 50% 36.9%, 100% 0, 100% 100%, 0 100%);
     }
 
@@ -403,7 +414,6 @@
         right: 0;
         top: 0;
         height: 59.9%;
-        background: #fff;
         clip-path: polygon(0 0, 100% 0, 100% 60.9%, 50% 100%, 0 60.9%);
     }
 
@@ -417,42 +427,34 @@
         color: #000;
     }
 
+    /* The stamp: its artwork is _stamp.html. The perforations are a mask on the paper: a row of
+       holes of radius --perf centred on each edge (repeat `round` fits a whole number of them),
+       plus a solid block for the middle. The shadow sits on the unmasked wrapper so it follows
+       the perforated edge rather than being cut off by it. */
     .env-stamp {
+        --stamp-w: calc(var(--env-w) * 0.13);
+        --perf: calc(var(--stamp-w) * 0.028);
         position: absolute;
-        top: 6%;
+        top: 5%;
         right: 4.3%;
-        box-sizing: border-box;
-        width: calc(var(--env-w) * 0.107);
+        width: var(--stamp-w);
         aspect-ratio: 64 / 76;
-        padding: calc(var(--env-w) * 0.007);
-        border: 1px solid #000;
+        filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.28));
     }
 
-    .env-stamp-inner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        box-sizing: border-box;
+    .env-stamp-paper {
         width: 100%;
         height: 100%;
-        border: 1px solid #000;
+        mask:
+            radial-gradient(var(--perf), #0000 96%, #000) round calc(-1.5 * var(--perf)) calc(-1.5 * var(--perf)) /
+                calc(3 * var(--perf)) calc(3 * var(--perf)),
+            linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--perf)) calc(100% - 3 * var(--perf));
     }
 
-    .env-stamp-monogram {
-        font-family: var(--font-script);
-        font-size: calc(var(--env-w) * 0.033);
-        line-height: 1;
-        white-space: nowrap;
-        color: #000;
-    }
-
-    .env-stamp-year {
-        font-family: var(--font-sans);
-        font-size: calc(var(--env-w) * 0.017);
-        letter-spacing: 0.2em;
-        color: #000;
+    .env-stamp-art {
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 
     .env-address {
@@ -494,49 +496,49 @@
 
     /* ---- The timeline -------------------------------------------------------------------- */
 
-    /* 0.1–0.9s seal lifts · 0.6–2.0s flap opens · 1.9–3.3s letter drawn out as the envelope drops
-       away · 3.4–4.4s middle panel unfolds · 4.4–5.4s bottom panel unfolds · 5.5–7.1s letter grows
-       to full size. Percentages are of the 7.2s run that starts after the 1.2s turn. */
+    /* 0.1–1.2s seal lifts · 0.8–2.6s flap opens · 2.5–4.3s letter drawn out as the envelope drops
+       away · 4.4–5.7s middle panel unfolds · 5.7–7.0s bottom panel unfolds · 7.2–9.3s letter grows
+       to full size. Percentages are of the 9.4s run that starts after the 1.6s turn. */
     .js .std-stage.is-open {
         .env-hit {
             display: none;
         }
 
         .env-flip {
-            animation: std-turn-over 1.2s cubic-bezier(0.6, 0, 0.2, 1) both;
+            animation: std-turn-over 1.6s cubic-bezier(0.6, 0, 0.2, 1) both;
         }
 
         .env-part {
             animation:
-                std-appear 1.2s both,
-                std-env 7.2s 1.2s both;
+                std-appear 1.6s both,
+                std-env 9.4s 1.6s both;
         }
 
         .env-flapwrap {
             animation:
-                std-appear 1.2s both,
-                std-env 7.2s 1.2s both,
-                std-flap-z 7.2s 1.2s both;
+                std-appear 1.6s both,
+                std-env 9.4s 1.6s both,
+                std-flap-z 9.4s 1.6s both;
         }
 
         .env-flap {
-            animation: std-flap 7.2s 1.2s both;
+            animation: std-flap 9.4s 1.6s both;
         }
 
         .env-flapwrap .env-seal {
-            animation: std-seal 7.2s 1.2s both;
+            animation: std-seal 9.4s 1.6s both;
         }
 
         .letter {
-            animation: std-letter 7.2s 1.2s both;
+            animation: std-letter 9.4s 1.6s both;
         }
 
         .letter-fold-2 {
-            animation: std-unfold-2 7.2s 1.2s both;
+            animation: std-unfold-2 9.4s 1.6s both;
         }
 
         .letter-fold-3 {
-            animation: std-unfold-3 7.2s 1.2s both;
+            animation: std-unfold-3 9.4s 1.6s both;
         }
     }
 
@@ -636,13 +638,13 @@
         filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.75)) drop-shadow(0 0 12px rgb(0 0 0 / 0.35));
     }
 
-    /* Written out once the letter is drawn clear of the envelope (4.6s after the click) and done
-       about 10s after the click, as the letter has grown to full size. The swash S and D are drawn
-       together 0–2.1s while AVE, THE, and ATE fade up, then, below the photo, "for the marriage
-       of", Sarah's name, "and", Frank's name, done by 5.4s. Times are --lt-at offsets from
+    /* Written out once the letter is drawn clear of the envelope (5.9s after the click) and done
+       about 13s after the click, a little after the letter has grown to full size. The swash S and D
+       are drawn together 0–2.7s while AVE, THE, and ATE fade up, then, below the photo, "for the
+       marriage of", Sarah's name, "and", Frank's name, done by 7.1s. Times are --lt-at offsets from
        --lt-start. `is-writing` stays on after `is-done`, so nothing restarts. */
     .js .std-stage.is-writing .lettering {
-        --lt-start: 4.6s;
+        --lt-start: 5.9s;
 
         .lt-s {
             mask: url(#lt-pen-s);
@@ -662,23 +664,23 @@
 
         .lt-pen {
             stroke-dasharray: 1 2;
-            animation: lt-pen 2.1s var(--lt-start) cubic-bezier(0.45, 0, 0.4, 1) both;
+            animation: lt-pen 2.7s var(--lt-start) cubic-bezier(0.45, 0, 0.4, 1) both;
         }
 
         .lt-caps-ave {
-            --lt-at: 0.9s;
-        }
-
-        .lt-caps-the {
             --lt-at: 1.2s;
         }
 
+        .lt-caps-the {
+            --lt-at: 1.6s;
+        }
+
         .lt-caps-ate {
-            --lt-at: 1.5s;
+            --lt-at: 2s;
         }
 
         .lt-caps path {
-            animation: lt-rise 0.9s calc(var(--lt-start) + var(--lt-at) + var(--i, 0) * 0.15s) var(--ease-out-soft) both;
+            animation: lt-rise 1.2s calc(var(--lt-start) + var(--lt-at) + var(--i, 0) * 0.2s) var(--ease-out-soft) both;
         }
 
         .lt-caps path:nth-child(2) {
@@ -690,28 +692,28 @@
         }
 
         .lt-for {
-            --lt-at: 2.1s;
+            --lt-at: 2.7s;
         }
 
         .lt-and {
-            --lt-at: 3.6s;
+            --lt-at: 4.7s;
         }
 
         .lt-small {
-            animation: fade 0.9s calc(var(--lt-start) + var(--lt-at)) ease both;
+            animation: fade 1.2s calc(var(--lt-start) + var(--lt-at)) ease both;
         }
 
         .lt-wipe {
             transform-box: fill-box;
-            animation: lt-wipe 1.5s calc(var(--lt-start) + var(--lt-at)) cubic-bezier(0.35, 0, 0.45, 1) both;
+            animation: lt-wipe 2s calc(var(--lt-start) + var(--lt-at)) cubic-bezier(0.35, 0, 0.45, 1) both;
         }
 
         #lt-wipe-sarah .lt-wipe {
-            --lt-at: 2.4s;
+            --lt-at: 3.1s;
         }
 
         #lt-wipe-frank .lt-wipe {
-            --lt-at: 3.9s;
+            --lt-at: 5.1s;
         }
     }
 

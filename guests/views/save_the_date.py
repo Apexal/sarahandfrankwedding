@@ -17,7 +17,7 @@ from core.ratelimit import ratelimit
 from core.types import AppRequest
 from guests.forms.address import GenericAddressForm, HouseholdAddressForm
 from guests.ics import CONTENT_TYPE as ICS_CONTENT_TYPE
-from guests.ics import ics_filename, render_ics
+from guests.ics import google_calendar_url, ics_filename, render_ics
 from guests.models import Household
 from guests.session import set_rsvp_household
 from pages.middleware import unlock_site
@@ -50,6 +50,7 @@ def _render(
             "submitted": submitted,
             "opened": letter or submitted or form.is_bound,
             "source": "personalized" if household else "generic",
+            "google_calendar_url": google_calendar_url(WeddingSettings.load()),
         },
     )
 
@@ -101,8 +102,12 @@ def generic(request: AppRequest, letter: bool = False) -> HttpResponse:
 
 
 def ics(request: AppRequest) -> HttpResponse:
-    """`/save-the-date/event.ics`: the all-day event as a calendar attachment."""
+    """`/save-the-date/event.ics`: the all-day event as a calendar file.
+
+    Served inline, not as an attachment: iOS Safari then offers its "Add to Calendar" sheet
+    rather than saving the file to Files, and desktop browsers still download it by type.
+    """
     wedding = WeddingSettings.load()
     response = HttpResponse(render_ics(wedding), content_type=ICS_CONTENT_TYPE)
-    response.headers["Content-Disposition"] = content_disposition_header(True, ics_filename(wedding.couple_names))
+    response.headers["Content-Disposition"] = content_disposition_header(False, ics_filename(wedding.couple_names))
     return response

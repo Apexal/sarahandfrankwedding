@@ -6,7 +6,7 @@ and lines folded at 75 octets, and that is all there is to it.
 """
 
 from datetime import UTC, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.utils import timezone
@@ -18,6 +18,7 @@ from pages.models import WeddingSettings
 CRLF = "\r\n"
 MAX_LINE_OCTETS = 75
 CONTENT_TYPE = "text/calendar; charset=utf-8"
+GOOGLE_CALENDAR_URL = "https://calendar.google.com/calendar/render"
 
 
 def escape_text(value: str) -> str:
@@ -56,17 +57,44 @@ def event_summary(couple_names: str) -> str:
     return f"{couple_names}'s wedding"
 
 
+def event_description(wedding: WeddingSettings, site_url: str) -> str:
+    when = wedding_date_display(wedding)
+    where = f" in {wedding.wedding_city}" if wedding.wedding_city else ""
+    return f"{wedding.couple_names} are getting married on {when}{where}. Details: {site_url}"
+
+
+def _site_url(site_url: str | None) -> str:
+    return (site_url or settings.APP_BASE_URL).rstrip("/")
+
+
+def google_calendar_url(wedding: WeddingSettings, *, site_url: str | None = None) -> str:
+    """The same all-day event as a Google Calendar "add event" link.
+
+    Google Calendar won't open a downloaded .ics (and on Android nothing else may either), so
+    Google users get a link that opens its own event form, pre-filled.
+    """
+    site_url = _site_url(site_url)
+    start = wedding.wedding_date
+    end = start + timedelta(days=1)  # exclusive, as in DTEND
+    params = {
+        "action": "TEMPLATE",
+        "text": event_summary(wedding.couple_names),
+        "dates": f"{start:%Y%m%d}/{end:%Y%m%d}",
+        "details": event_description(wedding, site_url),
+    }
+    if wedding.wedding_city:
+        params["location"] = wedding.wedding_city
+    return f"{GOOGLE_CALENDAR_URL}?{urlencode(params)}"
+
+
 def render_ics(wedding: WeddingSettings, *, site_url: str | None = None, now=None) -> str:
     """The .ics body. `site_url` and `now` are overridable for tests; both default sensibly."""
-    site_url = (site_url or settings.APP_BASE_URL).rstrip("/")
+    site_url = _site_url(site_url)
     host = urlsplit(site_url).hostname or "wedding"
     stamp = (now or timezone.now()).astimezone(UTC)
     start = wedding.wedding_date
     end = start + timedelta(days=1)  # DTEND is exclusive for all-day events
-
-    when = wedding_date_display(wedding)
-    where = f" in {wedding.wedding_city}" if wedding.wedding_city else ""
-    description = f"{wedding.couple_names} are getting married on {when}{where}. Details: {site_url}"
+    description = event_description(wedding, site_url)
 
     lines = [
         "BEGIN:VCALENDAR",

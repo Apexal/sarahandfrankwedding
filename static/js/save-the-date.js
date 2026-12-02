@@ -127,10 +127,10 @@
                 showScrollCue(stage);
                 return;
             }
-            // In case a browser fires no animationend inside an SVG mask: the lettering is done ~10s in.
+            // In case a browser fires no animationend inside an SVG mask: the lettering is done ~13s in.
             window.setTimeout(function () {
                 showScrollCue(stage);
-            }, 10500);
+            }, 13500);
             measure(stage);
             stage.classList.remove("is-sealed");
             // `is-writing` outlives `is-open`, so the lettering keeps drawing after the hand-off to `is-done`.

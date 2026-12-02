@@ -4,12 +4,13 @@ The envelope: the card that arrives address side up and turns over, the working 
 target. Rendered by page.html only while the stage starts sealed; expects `household`
 (blank on the generic page).
 {% endcomment %}
+{% load static %}
 {# The working envelope: separate layers around the letter, shown the instant the turn completes. #}
 <div class="env-part env-back" aria-hidden="true"><div class="env-inside"></div></div>
 <div class="env-part env-pocket" aria-hidden="true"></div>
 <div class="env-part env-flapwrap" aria-hidden="true">
     <div class="env-flap"></div>
-    <div class="env-seal">{{ wedding.monogram }}</div>
+    <div class="env-seal"><img src="{% static 'img/seal-240.webp' %}" alt="" width="240" height="256" /></div>
 </div>
 {# The envelope as it arrives, address side up. #}
 <div class="env-scene" aria-hidden="true">
@@ -17,10 +18,7 @@ target. Rendered by page.html only while the stage starts sealed; expects `house
         <div class="env-face env-face-front">
             <p class="env-from">Sarah and Frank</p>
             <div class="env-stamp">
-                <div class="env-stamp-inner">
-                    <span class="env-stamp-monogram">{{ wedding.monogram }}</span>
-                    <span class="env-stamp-year">{{ wedding.wedding_date|date:"Y" }}</span>
-                </div>
+                <div class="env-stamp-paper">{% include "guests/save_the_date/_stamp.html" %}</div>
             </div>
             <div class="env-address">
                 {% if household %}
@@ -43,7 +41,7 @@ target. Rendered by page.html only while the stage starts sealed; expects `house
             <div class="env-flap-shade">
                 <div class="env-flap-face"></div>
             </div>
-            <div class="env-seal env-seal-face">{{ wedding.monogram }}</div>
+            <div class="env-seal env-seal-face"><img src="{% static 'img/seal-240.webp' %}" alt="" width="240" height="256" /></div>
         </div>
     </div>
 </div>
