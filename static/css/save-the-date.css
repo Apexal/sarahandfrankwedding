@@ -3,33 +3,33 @@
 
    The stage is in one of three states:
    - `is-sealed`: the envelope rises in address-side up and waits for a click.
-   - `is-open`: it turns over, the seal lifts, the flap opens, and a letter folded in thirds
-     slides out, unfolds, and grows to full size (1.6s turn, then a 9.4s timeline).
+   - `is-open`: it turns over, the seal lifts, the flap opens, and the letter, one long sheet
+     shrunk to fit the envelope, slides out and grows to full size (1.6s turn, then a 6s timeline).
    - `is-done`: the letter as an ordinary page. The server renders this after a submit or with
      form errors, and it is also what anyone without JavaScript sees: the envelope rules below
      only apply under `html.js`, which the script sets before the body is parsed.
    Opening also adds `is-writing`, which stays on and writes out the lettering (see the end).
-   The script measures the letter's panels into --p1/--p2/--p3 before opening, so the switch
-   from the folded layout to the static one at the end does not jump. */
+   The letter keeps its normal layout throughout: the animation is only a transform on it, so
+   the hand-off to `is-done` cannot jump. The script sets --letter-scale so the shrunk letter is
+   a little narrower than the envelope. */
 
 @layer components {
     .std-stage {
         --env-w: min(600px, 100vw - 40px);
         --env-h: calc(var(--env-w) * 0.64);
         --env-top: 270px;
-        --env-drop: 280px;
+        /* The envelope falls a full window's height, so it leaves the screen before the letter's
+           clip is dropped (std-letter). */
+        --env-drop: 100vh;
         --seal: clamp(44px, 11.3vw, 68px);
         --paper-w: min(1040px, 100vw - 40px);
-        --p1: 680px;
-        --p2: 680px;
-        --p3: 680px;
         --letter-offset: 30px;
-        --letter-scale: 0.5;
+        --letter-scale: 0.5; /* save-the-date.js sets the real value */
         --letter-in: calc(var(--env-top) - 40px + var(--letter-offset));
         /* Where the envelope's bottom edge falls on the shrunk letter, in the letter's own (unscaled)
-           coordinates: the letter's top sits --letter-offset below the envelope's. A tall first panel
-           would otherwise hang out below the envelope until it is drawn out, so std-letter clips the
-           letter there while it is inside. */
+           coordinates: the letter's top sits --letter-offset below the envelope's. The long letter
+           would otherwise hang out below the envelope until it is drawn out, so std-letter clips it
+           there while it is inside. */
         --letter-clip: calc((var(--env-h) - var(--letter-offset)) / var(--letter-scale));
         --sheet-shadow: 0 16px 48px -12px rgb(0 0 0 / 0.55);
 
@@ -53,10 +53,7 @@
     @media (max-width: 640px) {
         .std-stage {
             --env-top: 200px;
-            --env-drop: 200px;
-            --p1: 440px;
             --letter-offset: 12px;
-            --letter-scale: 0.45;
         }
     }
 
@@ -73,28 +70,19 @@
         z-index: 2;
         width: var(--paper-w);
         margin: 0 auto;
+        box-sizing: border-box;
+        background: #fff;
+        border: 1px solid var(--color-espresso);
         box-shadow: var(--sheet-shadow);
     }
 
-    .letter-sheet {
-        box-sizing: border-box;
-        background: #fff;
-        border-left: 1px solid var(--color-espresso);
-        border-right: 1px solid var(--color-espresso);
-    }
-
-    .letter-panel-1 {
+    .letter-intro {
         --panel-x: clamp(24px, 4.4vw, 64px);
 
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: var(--p1);
         padding: 0 var(--panel-x) clamp(32px, 5vw, 72px);
-        border-top: 1px solid var(--color-espresso);
     }
 
-    /* The top of the first panel runs edge to edge: the photo, under "Save the Date", on the left
+    /* The top of the letter runs edge to edge: the photo, under "Save the Date", on the left
        half and "for the marriage of" and our names on the right, sitting on the photo's bottom
        edge (stacked below it on phones). */
     .letter-hero {
@@ -134,16 +122,8 @@
         border-color: #000;
     }
 
-    .letter-face {
+    .letter-section {
         padding: 48px clamp(24px, 4.4vw, 64px);
-    }
-
-    .letter-face-last {
-        border-bottom: 1px solid var(--color-espresso);
-    }
-
-    .letter-face-back {
-        display: none;
     }
 
     /* ---- The envelope (is-sealed and is-open) -------------------------------------------- */
@@ -216,71 +196,11 @@
             outline-offset: 8px;
         }
 
-        /* The letter, folded in thirds and shrunk into the envelope. */
+        /* The letter, shrunk into the envelope. */
         .letter {
-            height: calc(var(--p1) + var(--p2) + var(--p3));
-            perspective: 2000px;
             transform-origin: 50% 0;
             opacity: 0;
             transform: translateY(var(--letter-in)) scale(var(--letter-scale));
-            box-shadow: none;
-        }
-
-        .letter-sheet {
-            box-shadow: var(--sheet-shadow);
-        }
-
-        .letter-panel-1 {
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 3;
-            width: 100%;
-            height: var(--p1);
-            min-height: 0;
-        }
-
-        .letter-folds {
-            position: absolute;
-            top: var(--p1);
-            left: 0;
-            z-index: 2;
-            width: 100%;
-            height: calc(var(--p2) + var(--p3));
-            overflow: hidden;
-            perspective: 2000px;
-        }
-
-        .letter-fold {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            transform-origin: 50% 0;
-            transform-style: preserve-3d;
-        }
-
-        .letter-fold-2 {
-            top: 0;
-            height: var(--p2);
-            transform: rotateX(-180deg);
-        }
-
-        .letter-fold-3 {
-            top: 100%;
-            height: var(--p3);
-            transform: translateZ(-2px) rotateX(-180deg);
-            visibility: hidden;
-        }
-
-        .letter-face {
-            position: absolute;
-            inset: 0;
-            backface-visibility: hidden;
-        }
-
-        .letter-face-back {
-            display: block;
-            transform: rotateX(180deg);
         }
     }
 
@@ -496,9 +416,9 @@
 
     /* ---- The timeline -------------------------------------------------------------------- */
 
-    /* 0.1–1.2s seal lifts · 0.8–2.6s flap opens · 2.5–4.3s letter drawn out as the envelope drops
-       away · 4.4–5.7s middle panel unfolds · 5.7–7.0s bottom panel unfolds · 7.2–9.3s letter grows
-       to full size. Percentages are of the 9.4s run that starts after the 1.6s turn. */
+    /* 0.2–1.1s seal lifts · 0.75–2.6s flap opens · 2.5–4.2s letter drawn out as the envelope falls
+       off the screen · 4.4–5.9s letter grows to full size. Percentages are of the 6s run that starts after
+       the 1.6s turn. */
     .js .std-stage.is-open {
         .env-hit {
             display: none;
@@ -511,34 +431,26 @@
         .env-part {
             animation:
                 std-appear 1.6s both,
-                std-env 9.4s 1.6s both;
+                std-env 6s 1.6s both;
         }
 
         .env-flapwrap {
             animation:
                 std-appear 1.6s both,
-                std-env 9.4s 1.6s both,
-                std-flap-z 9.4s 1.6s both;
+                std-env 6s 1.6s both,
+                std-flap-z 6s 1.6s both;
         }
 
         .env-flap {
-            animation: std-flap 9.4s 1.6s both;
+            animation: std-flap 6s 1.6s both;
         }
 
         .env-flapwrap .env-seal {
-            animation: std-seal 9.4s 1.6s both;
+            animation: std-seal 6s 1.6s both;
         }
 
         .letter {
-            animation: std-letter 9.4s 1.6s both;
-        }
-
-        .letter-fold-2 {
-            animation: std-unfold-2 9.4s 1.6s both;
-        }
-
-        .letter-fold-3 {
-            animation: std-unfold-3 9.4s 1.6s both;
+            animation: std-letter 6s 1.6s both;
         }
     }
 
@@ -639,7 +551,7 @@
     }
 
     /* Written out once the letter is drawn clear of the envelope (5.9s after the click) and done
-       about 13s after the click, a little after the letter has grown to full size. The swash S and D
+       about 13s after the click, while and after the letter grows to full size. The swash S and D
        are drawn together 0–2.7s while AVE, THE, and ATE fade up, then, below the photo, "for the
        marriage of", Sarah's name, "and", Frank's name, done by 7.1s. Times are --lt-at offsets from
        --lt-start. `is-writing` stays on after `is-done`, so nothing restarts. */
@@ -786,14 +698,19 @@
     }
 }
 
+/* The envelope falls off the bottom of the screen on the same curve and over the same stretch as
+   the letter is drawn out, so the letter's clip (std-letter) can follow its bottom edge exactly. */
 @keyframes std-env {
     0%,
-    26% {
+    41% {
         opacity: 1;
         transform: translateY(0);
-        animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1);
+        animation-timing-function: cubic-bezier(0.16, 0.84, 0.26, 1);
     }
-    47%,
+    69% {
+        opacity: 1;
+    }
+    70%,
     100% {
         opacity: 0;
         transform: translateY(var(--env-drop));
@@ -802,10 +719,10 @@
 
 @keyframes std-flap-z {
     0%,
-    18% {
+    28% {
         z-index: 4;
     }
-    19%,
+    29%,
     100% {
         z-index: 0;
     }
@@ -813,11 +730,11 @@
 
 @keyframes std-flap {
     0%,
-    8% {
+    12.5% {
         transform: rotateX(0deg);
         animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
     }
-    28%,
+    44%,
     100% {
         transform: rotateX(-180deg);
     }
@@ -825,12 +742,12 @@
 
 @keyframes std-seal {
     0%,
-    2% {
+    3% {
         opacity: 1;
         transform: scale(1);
         animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
     }
-    12%,
+    19%,
     100% {
         opacity: 0;
         transform: scale(1.4);
@@ -838,35 +755,39 @@
 }
 
 /* While the letter is in the envelope it is clipped at the envelope's bottom edge (the negative
-   insets leave room for the sheet's shadow). As it is drawn out the clip moves down with it on the
-   same curve, staying at or above the falling envelope's edge, and is dropped once it is clear. */
+   insets leave room for the sheet's shadow). As it is drawn out the clip follows that edge down as
+   the envelope falls (same stretch, same curve as std-env), so the sheet is uncovered by the
+   envelope leaving rather than appearing; the clip is dropped once the envelope is off screen. */
 @keyframes std-letter {
     0%,
-    8% {
+    12.5% {
         opacity: 0;
         transform: translateY(var(--letter-in)) scale(var(--letter-scale));
         clip-path: inset(-200px -200px calc(100% - var(--letter-clip)) -200px);
         z-index: 2;
     }
-    12% {
+    19% {
         opacity: 1;
     }
-    26% {
+    41% {
         transform: translateY(var(--letter-in)) scale(var(--letter-scale));
         clip-path: inset(-200px -200px calc(100% - var(--letter-clip)) -200px);
         z-index: 2;
         animation-timing-function: cubic-bezier(0.16, 0.84, 0.26, 1);
     }
-    45% {
+    70% {
         transform: translateY(0) scale(var(--letter-scale));
-        clip-path: inset(-200px -200px calc(100% - var(--letter-clip) - var(--letter-in) / var(--letter-scale)) -200px);
+        clip-path: inset(
+            -200px -200px calc(100% - var(--letter-clip) - (var(--letter-in) + var(--env-drop)) / var(--letter-scale))
+                -200px
+        );
         z-index: 2;
     }
-    46% {
+    71% {
         clip-path: none;
         z-index: 5;
     }
-    77% {
+    74% {
         transform: translateY(0) scale(var(--letter-scale));
         z-index: 5;
         animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
@@ -876,36 +797,6 @@
         opacity: 1;
         transform: translateY(0) scale(1);
         z-index: 5;
-    }
-}
-
-@keyframes std-unfold-2 {
-    0%,
-    47% {
-        transform: rotateX(-180deg);
-        animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
-    }
-    61%,
-    100% {
-        transform: rotateX(0deg);
-    }
-}
-
-@keyframes std-unfold-3 {
-    0%,
-    60.9% {
-        visibility: hidden;
-        transform: translateZ(-2px) rotateX(-180deg);
-    }
-    61% {
-        visibility: visible;
-        transform: translateZ(-2px) rotateX(-180deg);
-        animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
-    }
-    75%,
-    100% {
-        visibility: visible;
-        transform: translateZ(-2px) rotateX(0deg);
     }
 }
 

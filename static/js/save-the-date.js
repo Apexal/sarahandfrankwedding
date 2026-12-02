@@ -8,29 +8,14 @@
 
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    // A face's natural height: its content plus its own vertical padding. Layout sizes ignore the
-    // letter's scale transform, so this is the full-size height even while the letter is shrunk.
-    function naturalHeight(face) {
-        var style = window.getComputedStyle(face);
-        var content = face.firstElementChild ? face.firstElementChild.offsetHeight : 0;
-        return Math.ceil(content + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
-    }
-
-    // Size the three panels to their content, so the folded layout and the static one it hands
-    // over to at the end are the same height. Panel one keeps the stylesheet's minimum.
-    function measure(stage) {
-        stage.style.removeProperty("--p1");
-        var minimum = parseFloat(window.getComputedStyle(stage).getPropertyValue("--p1")) || 0;
-        var panels = [
-            ["--p1", stage.querySelector(".letter-panel-1"), minimum],
-            ["--p2", stage.querySelector(".letter-fold-2 > .letter-face"), 0],
-            ["--p3", stage.querySelector(".letter-fold-3 > .letter-face"), 0],
-        ];
-        panels.forEach(function (panel) {
-            if (panel[1]) {
-                stage.style.setProperty(panel[0], Math.max(panel[2], naturalHeight(panel[1])) + "px");
-            }
-        });
+    // Shrink the letter to a little narrower than the envelope, whatever the window's width.
+    // Layout sizes ignore the transform, so these are the full-size widths.
+    function fit(stage) {
+        var envelope = stage.querySelector(".env-scene");
+        var letter = stage.querySelector(".letter");
+        if (envelope && letter && letter.offsetWidth) {
+            stage.style.setProperty("--letter-scale", ((envelope.offsetWidth * 0.88) / letter.offsetWidth).toFixed(4));
+        }
     }
 
     function finish(stage) {
@@ -94,17 +79,10 @@
         var button = stage.querySelector(".env-hit");
         var letter = stage.querySelector(".letter");
 
-        measure(stage);
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(function () {
-                if (stage.classList.contains("is-sealed")) {
-                    measure(stage);
-                }
-            });
-        }
+        fit(stage);
         window.addEventListener("resize", function () {
             if (stage.classList.contains("is-sealed")) {
-                measure(stage);
+                fit(stage);
             }
         });
 
@@ -131,7 +109,7 @@
             window.setTimeout(function () {
                 showScrollCue(stage);
             }, 13500);
-            measure(stage);
+            fit(stage);
             stage.classList.remove("is-sealed");
             // `is-writing` outlives `is-open`, so the lettering keeps drawing after the hand-off to `is-done`.
             stage.classList.add("is-open", "is-writing");

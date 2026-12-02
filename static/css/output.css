@@ -8798,12 +8798,9 @@
     --env-w: min(600px, 100vw - 40px);
     --env-h: calc(var(--env-w) * 0.64);
     --env-top: 270px;
-    --env-drop: 280px;
+    --env-drop: 100vh;
     --seal: clamp(44px, 11.3vw, 68px);
     --paper-w: min(1040px, 100vw - 40px);
-    --p1: 680px;
-    --p2: 680px;
-    --p3: 680px;
     --letter-offset: 30px;
     --letter-scale: 0.5;
     --letter-in: calc(var(--env-top) - 40px + var(--letter-offset));
@@ -8826,10 +8823,7 @@
   @media (max-width: 640px) {
     .std-stage {
       --env-top: 200px;
-      --env-drop: 200px;
-      --p1: 440px;
       --letter-offset: 12px;
-      --letter-scale: 0.45;
     }
   }
   .std-stage .env-part, .std-stage .env-scene, .std-stage .env-hit {
@@ -8840,22 +8834,14 @@
     z-index: 2;
     width: var(--paper-w);
     margin: 0 auto;
-    box-shadow: var(--sheet-shadow);
-  }
-  .letter-sheet {
     box-sizing: border-box;
     background: #fff;
-    border-left: 1px solid var(--color-espresso);
-    border-right: 1px solid var(--color-espresso);
+    border: 1px solid var(--color-espresso);
+    box-shadow: var(--sheet-shadow);
   }
-  .letter-panel-1 {
+  .letter-intro {
     --panel-x: clamp(24px, 4.4vw, 64px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: var(--p1);
     padding: 0 var(--panel-x) clamp(32px, 5vw, 72px);
-    border-top: 1px solid var(--color-espresso);
   }
   .letter-hero {
     display: grid;
@@ -8886,14 +8872,8 @@
   .letter .ornament-diamond {
     border-color: #000;
   }
-  .letter-face {
+  .letter-section {
     padding: 48px clamp(24px, 4.4vw, 64px);
-  }
-  .letter-face-last {
-    border-bottom: 1px solid var(--color-espresso);
-  }
-  .letter-face-back {
-    display: none;
   }
   .js .std-stage:is(.is-sealed, .is-open) .env-part {
     display: block;
@@ -8954,61 +8934,9 @@
     outline-offset: 8px;
   }
   .js .std-stage:is(.is-sealed, .is-open) .letter {
-    height: calc(var(--p1) + var(--p2) + var(--p3));
-    perspective: 2000px;
     transform-origin: 50% 0;
     opacity: 0;
     transform: translateY(var(--letter-in)) scale(var(--letter-scale));
-    box-shadow: none;
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-sheet {
-    box-shadow: var(--sheet-shadow);
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-panel-1 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 3;
-    width: 100%;
-    height: var(--p1);
-    min-height: 0;
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-folds {
-    position: absolute;
-    top: var(--p1);
-    left: 0;
-    z-index: 2;
-    width: 100%;
-    height: calc(var(--p2) + var(--p3));
-    overflow: hidden;
-    perspective: 2000px;
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-fold {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    transform-origin: 50% 0;
-    transform-style: preserve-3d;
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-fold-2 {
-    top: 0;
-    height: var(--p2);
-    transform: rotateX(-180deg);
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-fold-3 {
-    top: 100%;
-    height: var(--p3);
-    transform: translateZ(-2px) rotateX(-180deg);
-    visibility: hidden;
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-  }
-  .js .std-stage:is(.is-sealed, .is-open) .letter-face-back {
-    display: block;
-    transform: rotateX(180deg);
   }
   .js .std-stage.is-sealed .letter {
     visibility: hidden;
@@ -9168,25 +9096,19 @@
     animation: std-turn-over 1.6s cubic-bezier(0.6, 0, 0.2, 1) both;
   }
   .js .std-stage.is-open .env-part {
-    animation: std-appear 1.6s both, std-env 9.4s 1.6s both;
+    animation: std-appear 1.6s both, std-env 6s 1.6s both;
   }
   .js .std-stage.is-open .env-flapwrap {
-    animation: std-appear 1.6s both, std-env 9.4s 1.6s both, std-flap-z 9.4s 1.6s both;
+    animation: std-appear 1.6s both, std-env 6s 1.6s both, std-flap-z 6s 1.6s both;
   }
   .js .std-stage.is-open .env-flap {
-    animation: std-flap 9.4s 1.6s both;
+    animation: std-flap 6s 1.6s both;
   }
   .js .std-stage.is-open .env-flapwrap .env-seal {
-    animation: std-seal 9.4s 1.6s both;
+    animation: std-seal 6s 1.6s both;
   }
   .js .std-stage.is-open .letter {
-    animation: std-letter 9.4s 1.6s both;
-  }
-  .js .std-stage.is-open .letter-fold-2 {
-    animation: std-unfold-2 9.4s 1.6s both;
-  }
-  .js .std-stage.is-open .letter-fold-3 {
-    animation: std-unfold-3 9.4s 1.6s both;
+    animation: std-letter 6s 1.6s both;
   }
   @media (prefers-reduced-motion: reduce) {
     .js .std-stage:is(.is-sealed, .is-open) .env-scene {
@@ -9381,70 +9303,73 @@
   }
 }
 @keyframes std-env {
-  0%, 26% {
+  0%, 41% {
     opacity: 1;
     transform: translateY(0);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1);
+    animation-timing-function: cubic-bezier(0.16, 0.84, 0.26, 1);
   }
-  47%, 100% {
+  69% {
+    opacity: 1;
+  }
+  70%, 100% {
     opacity: 0;
     transform: translateY(var(--env-drop));
   }
 }
 @keyframes std-flap-z {
-  0%, 18% {
+  0%, 28% {
     z-index: 4;
   }
-  19%, 100% {
+  29%, 100% {
     z-index: 0;
   }
 }
 @keyframes std-flap {
-  0%, 8% {
+  0%, 12.5% {
     transform: rotateX(0deg);
     animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
   }
-  28%, 100% {
+  44%, 100% {
     transform: rotateX(-180deg);
   }
 }
 @keyframes std-seal {
-  0%, 2% {
+  0%, 3% {
     opacity: 1;
     transform: scale(1);
     animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
   }
-  12%, 100% {
+  19%, 100% {
     opacity: 0;
     transform: scale(1.4);
   }
 }
 @keyframes std-letter {
-  0%, 8% {
+  0%, 12.5% {
     opacity: 0;
     transform: translateY(var(--letter-in)) scale(var(--letter-scale));
     clip-path: inset(-200px -200px calc(100% - var(--letter-clip)) -200px);
     z-index: 2;
   }
-  12% {
+  19% {
     opacity: 1;
   }
-  26% {
+  41% {
     transform: translateY(var(--letter-in)) scale(var(--letter-scale));
     clip-path: inset(-200px -200px calc(100% - var(--letter-clip)) -200px);
     z-index: 2;
     animation-timing-function: cubic-bezier(0.16, 0.84, 0.26, 1);
   }
-  45% {
+  70% {
     transform: translateY(0) scale(var(--letter-scale));
-    clip-path: inset(-200px -200px calc(100% - var(--letter-clip) - var(--letter-in) / var(--letter-scale)) -200px);
+    clip-path: inset( -200px -200px calc(100% - var(--letter-clip) - (var(--letter-in) + var(--env-drop)) / var(--letter-scale)) -200px );
     z-index: 2;
   }
-  46% {
+  71% {
     clip-path: none;
     z-index: 5;
   }
-  77% {
+  74% {
     transform: translateY(0) scale(var(--letter-scale));
     z-index: 5;
     animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
@@ -9453,30 +9378,6 @@
     opacity: 1;
     transform: translateY(0) scale(1);
     z-index: 5;
-  }
-}
-@keyframes std-unfold-2 {
-  0%, 47% {
-    transform: rotateX(-180deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
-  }
-  61%, 100% {
-    transform: rotateX(0deg);
-  }
-}
-@keyframes std-unfold-3 {
-  0%, 60.9% {
-    visibility: hidden;
-    transform: translateZ(-2px) rotateX(-180deg);
-  }
-  61% {
-    visibility: visible;
-    transform: translateZ(-2px) rotateX(-180deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
-  }
-  75%, 100% {
-    visibility: visible;
-    transform: translateZ(-2px) rotateX(0deg);
   }
 }
 @keyframes std-scroll-bob {

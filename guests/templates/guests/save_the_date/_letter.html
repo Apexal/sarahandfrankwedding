@@ -1,14 +1,15 @@
 {% comment %}
-The letter, folded in thirds: the save-the-date panel on top (our photo across its left half
+The letter, one long sheet: the save-the-date section on top (our photo across its left half
 with "Save the Date" written over the top of it and "for the marriage of" and our names beside
 it, level with the bottom of the photo and stacked below it on phones; then the date and the
-calendar link centred below), then _reply.html: either the address form (_form.html, laid across
-the two lower panels) or, once `submitted`, the thank-you. Rendered by page.html inside the stage; on its own at /save-the-date/[<code>/]letter/ it starts open,
-so its content can be worked on without sitting through the envelope.
+calendar link centred below), then _reply.html: either the address form (_form.html) or, once
+`submitted`, the thank-you. Rendered by page.html inside the stage; on its own at
+/save-the-date/[<code>/]letter/ it starts open, so its content can be worked on without sitting
+through the envelope.
 {% endcomment %}
 {% load static %}
 <div class="letter">
-    <div class="letter-sheet letter-panel-1">
+    <div class="letter-intro">
         <div>
             <div class="letter-hero">
                 <div class="letter-photo">
