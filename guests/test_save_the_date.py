@@ -251,7 +251,7 @@ class TestPersonalizedPage:
     def test_default_message_when_none_is_configured(self, client, household, personalized_url):
         configure(save_the_date_message="")
         html = client.get(personalized_url).content.decode()
-        assert "A formal invitation will follow in the new year." in html
+        assert "A formal invitation will follow soon." in html
         assert "ck-content" not in html
 
     @override_settings(TESTING=False)
