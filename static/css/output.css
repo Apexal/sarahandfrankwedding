@@ -7852,6 +7852,9 @@
   .text-\[15px\] {
     font-size: 15px;
   }
+  .text-\[17px\] {
+    font-size: 17px;
+  }
   .text-\[clamp\(1\.2222rem\,1\.1rem\+0\.3vw\,1\.3333rem\)\] {
     font-size: clamp(1.2222rem, 1.1rem + 0.3vw, 1.3333rem);
   }

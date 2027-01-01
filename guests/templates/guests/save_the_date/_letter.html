@@ -2,7 +2,7 @@
 The letter, one long sheet: the save-the-date section on top (our photo across its left half
 with "Save the Date" written over the top of it and "for the marriage of" and our names beside
 it, level with the bottom of the photo and stacked below it on phones; then the date and the
-calendar link centred below), then _reply.html: either the address form (_form.html) or, once
+calendar links centred below), then _reply.html: either the address form (_form.html) or, once
 `submitted`, the thank-you. Rendered by page.html inside the stage; on its own at
 /save-the-date/[<code>/]letter/ it starts open, so its content can be worked on without sitting
 through the envelope.
@@ -41,16 +41,22 @@ through the envelope.
                 {% if wedding.wedding_city %}
                 <p class="-mt-2 text-[clamp(20px,1.8vw,26px)] font-light italic text-espresso">{{ wedding.wedding_city }}</p>
                 {% endif %}
-                <a href="{% url 'save_the_date:ics' %}" class="button button-outline mt-2">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="16"></rect>
-                        <path d="M3 10h18M8 3v4M16 3v4"></path>
-                    </svg>
-                    Add to calendar
-                </a>
-                <p class="-mt-1 text-[15px] italic text-espresso">
-                    Use Google Calendar? <a href="{{ google_calendar_url }}" class="text-link" target="_blank" rel="noopener">Add it there</a>
-                </p>
+                <div role="group" aria-labelledby="add-to-calendar" class="mt-2 flex flex-col items-center gap-3">
+                    <p id="add-to-calendar" class="flex items-center gap-2 text-[17px] text-espresso">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="16"></rect>
+                            <path d="M3 10h18M8 3v4M16 3v4"></path>
+                        </svg>
+                        Add to calendar
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="{% url 'save_the_date:ics' %}" class="button button-outline">Apple</a>
+                        <a href="{{ google_calendar_url }}" class="button button-outline" target="_blank" rel="noopener">Google</a>
+                    </div>
+                    <p class="text-[15px] italic text-espresso">
+                        Outlook or another calendar? <a href="{% url 'save_the_date:ics' %}" class="text-link">Download the file</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
