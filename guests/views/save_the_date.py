@@ -9,8 +9,10 @@ no envelope, so the letter and its form can be worked on without replaying the a
 """
 
 import structlog
+from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.templatetags.static import static
 from django.utils.http import content_disposition_header
 
 from core.ratelimit import ratelimit
@@ -51,6 +53,8 @@ def _render(
             "opened": letter or submitted or form.is_bound,
             "source": "personalized" if household else "generic",
             "google_calendar_url": google_calendar_url(WeddingSettings.load()),
+            # Link previews need an absolute URL. The names and date are drawn into the image.
+            "preview_image_url": f"{settings.APP_BASE_URL.rstrip('/')}{static('img/save-the-date-preview.jpg')}",
         },
     )
 

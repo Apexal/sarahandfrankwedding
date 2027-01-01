@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from django.contrib.staticfiles import finders
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -449,3 +450,13 @@ class TestCalendarFile:
     )
     def test_filename_is_derived_from_the_couple_names(self, names, expected):
         assert ics_filename(names) == expected
+
+
+@override_settings(APP_BASE_URL="https://sarahandfrank.wedding")
+def test_link_preview_has_an_absolute_image_and_no_guest_names(client, personalized_url):
+    head = client.get(personalized_url).text.split("</head>")[0]
+    image = "img/save-the-date-preview.jpg"
+    assert f'<meta property="og:image" content="https://sarahandfrank.wedding/static/{image}" />' in head
+    assert '<meta property="og:title" content="Save the Date · Sarah &amp; Frank" />' in head
+    assert "Bob" not in head and "Joneses" not in head
+    assert finders.find(image)
