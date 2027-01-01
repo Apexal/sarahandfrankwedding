@@ -261,10 +261,14 @@ class Household(TimestampedModel):
         self.save(update_fields=("address_confirmed_at", "updated_at"))
 
     @property
+    def guest_first_names(self) -> str:
+        """First names of the named guests, "Bob & Carol" or "Bob, Carol, & Ann". A plus-one counts once named."""
+        return join_names([guest.first_name for guest in self.guests.all() if guest.first_name])
+
+    @property
     def contact_names(self) -> str:
-        """First names of the named guests, "Bob & Carol" or "Bob, Carol, & Ann"; falls back to the household name."""
-        names = [guest.first_name for guest in self.guests.all() if guest.first_name and not guest.is_plus_one]
-        return join_names(names) if names else self.name
+        """How we greet the household: its guests' first names, or the household name if nobody is named."""
+        return self.guest_first_names or self.name
 
     def save_the_date_message(self, wedding: WeddingSettings | None = None) -> str:
         """The text message we send from our phones with this household's link."""

@@ -31,7 +31,7 @@ from guests.email_contexts import (
 )
 from guests.forms.rsvp import CodeLookupForm, NameLookupForm, build_rsvp_form, open_rsvp_events
 from guests.matching import find_household_by_code, find_households
-from guests.models import Event, Household, Rsvp, RsvpAnswer, join_names
+from guests.models import Event, Household, Rsvp, RsvpAnswer
 from messaging.services import EmailTemplateService, EmailTemplateServiceError
 from pages.models import WeddingSettings
 
@@ -115,11 +115,7 @@ def household_summary(household: Household) -> dict:
 
 def _candidate_rows(candidates: list[Household]) -> list[dict]:
     """Household name and the first names of its named guests: nothing else leaves the server."""
-    rows = []
-    for household in candidates:
-        first_names = [g.first_name for g in household.guests.all() if g.first_name and not g.is_plus_one]
-        rows.append({"household": household, "first_names": join_names(first_names)})
-    return rows
+    return [{"household": household, "first_names": household.guest_first_names} for household in candidates]
 
 
 def _select(request: AppRequest, household: Household) -> HttpResponse:

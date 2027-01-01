@@ -127,9 +127,13 @@ class TestHousehold:
         household = Household.objects.create(name="A")
         assert household.save_the_date_url == f"https://sarahandfrank.wedding/save-the-date/{household.invite_code}/"
 
-    def test_contact_names_skips_plus_ones(self, household):
-        Guest.objects.create(household=household, is_plus_one=True, sort_order=2)
+    def test_contact_names_includes_plus_ones_once_named(self, household):
+        plus_one = Guest.objects.create(household=household, is_plus_one=True, sort_order=2)
         assert household.contact_names == "Robert & Carol"
+        plus_one.first_name = "Sam"
+        plus_one.save()
+        assert household.contact_names == "Robert, Carol, & Sam"
+        assert household.save_the_date_message().startswith("Hi Robert, Carol, & Sam! ")
         assert Household.objects.create(name="Empty").contact_names == "Empty"
 
     def test_can_email(self):
