@@ -19,7 +19,9 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       # Fails on any known vulnerability in uv.lock (OSV). To accept one
       # deliberately, add `--ignore <ID>` with a comment saying why.
-      - run: uv audit --locked
+      # GHSA-rr9w-vmjp-9cg9: Pillow ImageMath crash, no fixed release yet. Neither we nor our
+      # dependencies use ImageMath. Remove the ignore once Pillow ships a fix.
+      - run: uv audit --locked --ignore GHSA-rr9w-vmjp-9cg9
 
   lint:
     name: Lint
