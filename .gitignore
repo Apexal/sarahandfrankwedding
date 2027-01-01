@@ -29,3 +29,5 @@ received-webhooks/*.json
 backups/
 media/
 notion_guests_export.csv
+save-the-date-links.csv
+save-the-date-text-log.csv
